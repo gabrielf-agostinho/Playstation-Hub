@@ -54,6 +54,14 @@ scripts/test.sh     # .NET (unitários, integração, arquitetura), Angular e Ru
 - [Desenvolvimento, execução e compilação](docs/development.md)
 - [Configuração, caminhos e segurança](docs/configuration.md)
 
+## Licença e marcas
+
+Distribuído sob a [licença MIT](LICENSE.md).
+
+Projeto não oficial, sem vínculo com a Sony Interactive Entertainment. "PlayStation" e "PS5" são
+marcas registradas de seus respectivos titulares. O Chiaki-ng é uma dependência externa opcional,
+executada como processo separado e distribuída sob sua própria licença (AGPL-3.0).
+
 ## Estrutura
 
 ```
