@@ -1,0 +1,62 @@
+{
+  // F5 usa a configuração selecionada no painel "Executar e Depurar".
+  // Todas usam .dev-data como pasta de dados, isolada dos dados reais do usuário.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend (.NET)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Backend: build",
+      "program": "${workspaceFolder}/src/backend/PlayStationHub.Api/bin/Debug/net10.0/PlayStationHub.Api.dll",
+      "cwd": "${workspaceFolder}/src/backend/PlayStationHub.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "PSHUB_HOME": "${workspaceFolder}/.dev-data",
+        "PSHUB_WEB_ROOT": "${workspaceFolder}/src/frontend/playstation-hub-ui/dist/playstation-hub-ui/browser"
+      },
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "justMyCode": true
+    },
+    {
+      "name": "Backend (.NET): anexar a processo",
+      // Ex.: o backend iniciado pelo app desktop.
+      "type": "coreclr",
+      "request": "attach",
+      "processId": "${command:pickProcess}"
+    },
+    {
+      "name": "Frontend (Chrome + ng serve)",
+      // Requer o backend em execução (use o composto "Full stack").
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "Frontend: serve",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/src/frontend/playstation-hub-ui",
+      "userDataDir": "${workspaceFolder}/.dev-data/chrome-debug",
+      "sourceMaps": true
+    },
+    {
+      "name": "Desktop (shell Tauri / Rust)",
+      // Requer a extensão CodeLLDB (vadimcn.vscode-lldb).
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "Desktop: build shell (debug)",
+      "program": "${workspaceFolder}/src/desktop/src-tauri/target/debug/playstation-hub",
+      "cwd": "${workspaceFolder}/src/desktop/src-tauri",
+      "env": {
+        "PSHUB_HOME": "${workspaceFolder}/.dev-data",
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "sourceLanguages": ["rust"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack (backend + frontend)",
+      "configurations": ["Backend (.NET)", "Frontend (Chrome + ng serve)"],
+      "stopAll": true
+    }
+  ]
+}

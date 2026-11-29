@@ -1,0 +1,217 @@
+{
+  // Ctrl+Shift+B: compila o backend · Ctrl+Shift+P → "Tasks: Run Test Task": todos os testes
+  // Ctrl+Shift+P → "Tasks: Run Task" para as demais.
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      // Rust instalado via rustup em ~/.cargo, sem alteração do PATH do shell.
+      "PATH": "${env:HOME}/.cargo/bin:${env:PATH}",
+      "DOTNET_NOLOGO": "1",
+      "DOTNET_CLI_TELEMETRY_OPTOUT": "1"
+    }
+  },
+  "tasks": [
+    // ---------- Desenvolvimento ----------
+    {
+      "label": "Dev: backend + frontend",
+      "detail": "Backend (dotnet watch) em :5280 e Angular (ng serve) em :4200 com proxy",
+      "dependsOn": ["Backend: watch", "Frontend: serve"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: watch",
+      "detail": "dotnet watch com recarga ao salvar; dados em .dev-data",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["watch", "--project", "src/backend/PlayStationHub.Api", "--no-hot-reload"],
+      "isBackground": true,
+      "presentation": { "group": "dev", "panel": "dedicated" },
+      "problemMatcher": {
+        "base": "$msCompile",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "dotnet watch|Building",
+          "endsPattern": "Now listening on|Application started|Failed to bind|build failed"
+        }
+      }
+    },
+    {
+      "label": "Backend: run",
+      "detail": "dotnet run (sem recarga automática)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "src/backend/PlayStationHub.Api"],
+      "isBackground": true,
+      "presentation": { "group": "dev", "panel": "dedicated" },
+      "problemMatcher": {
+        "base": "$msCompile",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^",
+          "endsPattern": "Now listening on|Application started|Failed to bind"
+        }
+      }
+    },
+    {
+      "label": "Frontend: serve",
+      "detail": "ng serve em http://localhost:4200 (proxy de /api e /hubs para :5280)",
+      "type": "npm",
+      "script": "start",
+      "path": "src/frontend/playstation-hub-ui",
+      "isBackground": true,
+      "presentation": { "group": "dev", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "typescript",
+        "pattern": "$tsc",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Changes detected|Building",
+          "endsPattern": "bundle generation (complete|failed)"
+        }
+      }
+    },
+    {
+      "label": "Desktop: dev",
+      "detail": "tauri dev — publica o backend e abre o aplicativo desktop",
+      "type": "shell",
+      "command": "npx tauri dev",
+      "options": { "cwd": "${workspaceFolder}/src/desktop", "env": { "PATH": "${env:HOME}/.cargo/bin:${env:PATH}" } },
+      "isBackground": false,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": ["$rustc"]
+    },
+
+    // ---------- Compilação ----------
+    {
+      "label": "Backend: build",
+      "detail": "dotnet build da solução",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "PlayStationHub.slnx", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Frontend: build",
+      "detail": "ng build (produção) em dist/",
+      "type": "npm",
+      "script": "build",
+      "path": "src/frontend/playstation-hub-ui",
+      "group": "build",
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "Build: web (backend autocontido + interface)",
+      "detail": "scripts/build.sh --skip-desktop → artifacts/backend/linux-x64",
+      "type": "shell",
+      "command": "bash scripts/build.sh --skip-desktop",
+      "group": "build",
+      "problemMatcher": ["$msCompile", "$tsc"]
+    },
+    {
+      "label": "Desktop: build shell (debug)",
+      "detail": "cargo build do shell Tauri; publica o backend antes se artifacts/ não existir",
+      "type": "shell",
+      "command": "[ -x ../../../artifacts/backend/linux-x64/PlayStationHub.Api ] || bash ../../../scripts/build.sh --skip-desktop --skip-frontend-if-built; cargo build",
+      "options": { "cwd": "${workspaceFolder}/src/desktop/src-tauri", "env": { "PATH": "${env:HOME}/.cargo/bin:${env:PATH}" } },
+      "group": "build",
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "Build: pacotes desktop (.deb + AppImage)",
+      "detail": "scripts/build.sh completo → src/desktop/src-tauri/target/release/bundle",
+      "type": "shell",
+      "command": "bash scripts/build.sh",
+      "group": "build",
+      "problemMatcher": ["$msCompile", "$tsc", "$rustc"]
+    },
+
+    // ---------- Execução dos artefatos ----------
+    {
+      "label": "Run: web publicado",
+      "detail": "Executa artifacts/backend/linux-x64/PlayStationHub.Api (dados em .dev-data)",
+      "type": "process",
+      "command": "${workspaceFolder}/artifacts/backend/linux-x64/PlayStationHub.Api",
+      "options": { "env": { "PSHUB_HOME": "${workspaceFolder}/.dev-data" } },
+      "dependsOn": "Build: web (backend autocontido + interface)",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^__never__$" },
+        "background": { "activeOnStart": true, "beginsPattern": "^", "endsPattern": "Now listening on|Failed to bind" }
+      }
+    },
+
+    // ---------- Testes ----------
+    {
+      "label": "Test: todos",
+      "detail": "scripts/test.sh — .NET, Angular e Rust",
+      "type": "shell",
+      "command": "bash scripts/test.sh",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$msCompile", "$rustc"]
+    },
+    {
+      "label": "Test: .NET",
+      "detail": "Unitários, integração e arquitetura",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "--solution", "PlayStationHub.slnx"],
+      "group": "test",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Test: Angular",
+      "detail": "Vitest",
+      "type": "npm",
+      "script": "test",
+      "path": "src/frontend/playstation-hub-ui",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: Rust (desktop)",
+      "type": "shell",
+      "command": "cargo test",
+      "options": { "cwd": "${workspaceFolder}/src/desktop/src-tauri", "env": { "PATH": "${env:HOME}/.cargo/bin:${env:PATH}" } },
+      "group": "test",
+      "problemMatcher": "$rustc"
+    },
+
+    // ---------- Utilitários ----------
+    {
+      "label": "Setup: restaurar dependências",
+      "detail": "dotnet tool restore, dotnet restore e npm ci (frontend e desktop)",
+      "type": "shell",
+      "command": "dotnet tool restore && dotnet restore PlayStationHub.slnx && (cd src/frontend/playstation-hub-ui && npm ci) && (cd src/desktop && npm ci)",
+      "problemMatcher": []
+    },
+    {
+      "label": "EF: nova migration",
+      "detail": "Cria uma migration no projeto Infrastructure",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "ef", "migrations", "add", "${input:migrationName}",
+        "-p", "src/backend/PlayStationHub.Infrastructure",
+        "-s", "src/backend/PlayStationHub.Infrastructure",
+        "-o", "Persistence/Migrations"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Dev: limpar dados de desenvolvimento",
+      "detail": "Apaga .dev-data (banco, logs e configuração de desenvolvimento). Pare o backend antes.",
+      "type": "shell",
+      "command": "rm -rf .dev-data && echo '.dev-data removido'",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "migrationName",
+      "type": "promptString",
+      "description": "Nome da migration (ex.: AddConsoles)"
+    }
+  ]
+}

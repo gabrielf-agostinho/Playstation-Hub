@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/backend/">
+    <Project Path="src/backend/PlayStationHub.AI.Application/PlayStationHub.AI.Application.csproj" />
+    <Project Path="src/backend/PlayStationHub.AI.Domain/PlayStationHub.AI.Domain.csproj" />
+    <Project Path="src/backend/PlayStationHub.AI.Infrastructure/PlayStationHub.AI.Infrastructure.csproj" />
+    <Project Path="src/backend/PlayStationHub.AI.Policies/PlayStationHub.AI.Policies.csproj" />
+    <Project Path="src/backend/PlayStationHub.AI.Tools/PlayStationHub.AI.Tools.csproj" />
+    <Project Path="src/backend/PlayStationHub.Api/PlayStationHub.Api.csproj" />
+    <Project Path="src/backend/PlayStationHub.Application/PlayStationHub.Application.csproj" />
+    <Project Path="src/backend/PlayStationHub.Domain/PlayStationHub.Domain.csproj" />
+    <Project Path="src/backend/PlayStationHub.Infrastructure/PlayStationHub.Infrastructure.csproj" />
+    <Project Path="src/backend/PlayStationHub.Integrations.Chiaki/PlayStationHub.Integrations.Chiaki.csproj" />
+    <Project Path="src/backend/PlayStationHub.Integrations.PlayStation/PlayStationHub.Integrations.PlayStation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PlayStationHub.ArchitectureTests/PlayStationHub.ArchitectureTests.csproj" />
+    <Project Path="tests/PlayStationHub.IntegrationTests/PlayStationHub.IntegrationTests.csproj" />
+    <Project Path="tests/PlayStationHub.UnitTests/PlayStationHub.UnitTests.csproj" />
+  </Folder>
+</Solution>

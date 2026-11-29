@@ -1,0 +1,127 @@
+<div class="flex min-h-dvh">
+  <!-- Desktop sidebar -->
+  <aside
+    class="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface/60 backdrop-blur-xl transition-[width] duration-200 lg:flex"
+    [class]="collapsed() ? 'w-[4.5rem]' : 'w-64'"
+  >
+    <div class="flex h-16 items-center gap-3 px-4">
+      <hub-logo [size]="34" />
+      @if (!collapsed()) {
+        <div class="min-w-0 leading-tight">
+          <p class="truncate text-sm font-semibold text-fg">{{ preferences.hubName() }}</p>
+          @if (preferences.hubName() !== 'PlayStation Hub') {
+            <p class="text-[11px] text-fg-subtle">PlayStation Hub</p>
+          }
+        </div>
+      }
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navegação principal">
+      @for (item of items; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="nav-active"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+          [attr.title]="collapsed() ? item.label : null"
+          class="nav-link group"
+          [class.justify-center]="collapsed()"
+        >
+          <svg [lucideIcon]="item.icon" [size]="19" class="shrink-0"></svg>
+          @if (!collapsed()) {
+            <span class="truncate">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="space-y-2 border-t border-line p-3">
+      <div class="flex items-center px-2 py-1.5" [class.justify-center]="collapsed()">
+        <hub-realtime-indicator [compact]="collapsed()" />
+      </div>
+      <button
+        type="button"
+        class="nav-link w-full"
+        [class.justify-center]="collapsed()"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="collapsed() ? 'Expandir menu lateral' : 'Recolher menu lateral'"
+      >
+        @if (collapsed()) {
+          <svg lucidePanelLeftOpen [size]="19"></svg>
+        } @else {
+          <svg lucidePanelLeftClose [size]="19"></svg>
+          <span>Recolher</span>
+        }
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Top bar -->
+    <header
+      class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-canvas/75 px-4 backdrop-blur-xl sm:px-6 lg:px-8"
+      [class.lg:hidden]="!canSignOut()"
+    >
+      <div class="flex items-center gap-3 lg:hidden">
+        <hub-logo [size]="30" />
+        <span class="truncate text-sm font-semibold text-fg">{{ preferences.hubName() }}</span>
+      </div>
+      <div class="ml-auto flex items-center gap-4">
+        <hub-realtime-indicator class="lg:hidden" [compact]="true" />
+        @if (canSignOut()) {
+          <button type="button" class="btn-ghost" (click)="signOut()">
+            <svg lucideLogOut [size]="16"></svg>
+            <span class="hidden sm:inline">Sair</span>
+          </button>
+        }
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom navigation -->
+<nav
+  class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+  aria-label="Navegação principal"
+>
+  <div class="mx-auto grid max-w-lg grid-cols-5">
+    @for (item of primaryItems; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="mobile-nav-active" class="mobile-nav-link">
+        <svg [lucideIcon]="item.icon" [size]="20"></svg>
+        <span class="truncate">{{ item.label }}</span>
+      </a>
+    }
+    <button
+      type="button"
+      class="mobile-nav-link"
+      [class.mobile-nav-active]="secondaryActive() || moreOpen()"
+      (click)="moreOpen.set(!moreOpen())"
+      [attr.aria-expanded]="moreOpen()"
+    >
+      <svg lucideEllipsis [size]="20"></svg>
+      <span>Mais</span>
+    </button>
+  </div>
+</nav>
+
+@if (moreOpen()) {
+  <div class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden" (click)="moreOpen.set(false)" aria-hidden="true"></div>
+  <div class="sheet-enter fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-line-strong bg-surface-raised p-2 shadow-2xl lg:hidden" role="dialog" aria-label="Mais seções">
+    <div class="flex items-center justify-between px-3 py-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Mais seções</p>
+      <button type="button" class="rounded-lg p-1 text-fg-muted hover:text-fg" (click)="moreOpen.set(false)" aria-label="Fechar">
+        <svg lucideX [size]="18"></svg>
+      </button>
+    </div>
+    @for (item of secondaryItems; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="nav-active" class="nav-link">
+        <svg [lucideIcon]="item.icon" [size]="19"></svg>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </div>
+}

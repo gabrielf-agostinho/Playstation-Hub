@@ -1,0 +1,67 @@
+# PlayStation Hub
+
+Central local e independente para gerenciar e integrar o PlayStation 5: estado do console, Remote Play,
+biblioteca, troféus, automações e um agente de IA que executa ações por ferramentas controladas.
+
+Funciona inteiramente na máquina do usuário, sem infraestrutura em nuvem, em duas modalidades que
+compartilham a mesma aplicação Angular:
+
+- **Desktop**: aplicativo Tauri 2 que inicia, monitora e encerra o backend .NET.
+- **Web**: o backend serve a interface e pode ser acessado por outros dispositivos da rede local.
+
+> **Estado atual: fase 1 (fundação).** Backend, persistência, autenticação, tempo real, layout,
+> navegação, configurações e shell desktop estão implementados. Os módulos Console, Games, Remote Play,
+> Achievements, Automation e AI Assistant ainda **não** existem no backend; a interface os identifica
+> como "planejados" e não exibe dados sobre eles.
+
+## Requisitos
+
+| Uso | Requisitos |
+| --- | --- |
+| Executar o pacote | Linux x64 (Ubuntu recomendado). Não é preciso instalar o runtime .NET. |
+| Desenvolver backend | .NET SDK 10 |
+| Desenvolver frontend | Node.js 22+ e npm |
+| Compilar o desktop | Rust estável e dependências do Tauri (veja [docs/development.md](docs/development.md#desktop-tauri)) |
+
+## Início rápido
+
+```bash
+# Compila a interface e publica o backend autocontido em artifacts/backend/linux-x64
+scripts/build.sh --skip-desktop
+
+# Modo web: abre em http://127.0.0.1:5280
+artifacts/backend/linux-x64/PlayStationHub.Api
+```
+
+No primeiro acesso pelo próprio computador, o hub pede a definição da senha de administrador.
+
+Aplicativo desktop (requer o toolchain do Tauri):
+
+```bash
+scripts/build.sh                     # gera .deb e AppImage em src/desktop/src-tauri/target/release/bundle
+cd src/desktop && npx tauri dev      # ou execute em modo de desenvolvimento
+```
+
+## Testes
+
+```bash
+scripts/test.sh     # .NET (unitários, integração, arquitetura), Angular e Rust
+```
+
+## Documentação
+
+- [Arquitetura e decisões](docs/architecture.md)
+- [Desenvolvimento, execução e compilação](docs/development.md)
+- [Configuração, caminhos e segurança](docs/configuration.md)
+
+## Estrutura
+
+```
+src/backend/      Monólito modular .NET (Domain, Application, Infrastructure, Api, Integrations, AI)
+src/frontend/     Aplicação Angular (web e desktop)
+src/desktop/      Shell Tauri 2 (Rust) e tela de inicialização
+tests/            Testes unitários, de integração e de arquitetura
+deploy/           Unidade systemd (Linux) e notas para Windows
+scripts/          build.sh e test.sh
+docs/             Documentação
+```

@@ -1,0 +1,171 @@
+<div class="space-y-6 fade-up">
+  <hub-page-header eyebrow="Visão geral" [title]="preferences.hubName()" description="Estado atual do hub, do console e das integrações.">
+    @if (checkedAgo(); as ago) {
+      <span class="text-xs text-fg-subtle">Verificado {{ ago }}</span>
+    }
+    <hub-freshness-badge [state]="freshness()" />
+  </hub-page-header>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">
+      <span class="flex-1">{{ message }}</span>
+      <button type="button" class="btn-ghost -my-1" (click)="refresh()">Tentar novamente</button>
+    </div>
+  }
+
+  <div class="grid gap-6 xl:grid-cols-3">
+    <!-- Console -->
+    <section class="panel relative overflow-hidden p-6 xl:col-span-2" aria-labelledby="console-title">
+      <div class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="relative flex flex-wrap items-start justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="grid size-12 place-items-center rounded-2xl bg-white/[0.04] ring-1 ring-line-strong">
+            <svg lucideTv [size]="22" class="text-fg-muted"></svg>
+          </div>
+          <div>
+            <h2 id="console-title" class="text-lg font-semibold text-fg">PlayStation 5</h2>
+            <p class="text-sm text-fg-muted">Nenhum console cadastrado</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <hub-status-pill label="Desconhecido" tone="neutral" />
+          <hub-freshness-badge state="unavailable" />
+        </div>
+      </div>
+
+      <dl class="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-4">
+        @for (field of ['Rede', 'Última conexão', 'Última atividade', 'Último jogo']; track field) {
+          <div class="bg-surface px-4 py-3">
+            <dt class="text-xs text-fg-subtle">{{ field }}</dt>
+            <dd class="mt-1 text-sm text-fg-muted">Sem dados</dd>
+          </div>
+        }
+      </dl>
+
+      <p class="relative mt-5 text-sm text-fg-muted">
+        O cadastro, a descoberta na rede e o monitoramento do console chegam
+        @if (consoleModule(); as module) {
+          na fase {{ module.plannedPhase }}.
+        } @else {
+          em uma próxima versão.
+        }
+        Até lá, o hub não exibe nenhuma informação sobre o console.
+      </p>
+    </section>
+
+    <!-- Environment -->
+    <section class="panel p-6" aria-labelledby="env-title">
+      <h2 id="env-title" class="panel-title">Ambiente</h2>
+      <ul class="mt-4 divide-y divide-line">
+        <li class="flex items-center justify-between gap-3 py-3">
+          <span class="flex items-center gap-3 text-sm text-fg-muted"><svg lucideServer [size]="16"></svg>Backend</span>
+          @if (status(); as s) {
+            <hub-status-pill [label]="'Online · v' + s.system.version" tone="success" />
+          } @else {
+            <hub-status-pill label="Sem resposta" tone="danger" />
+          }
+        </li>
+        <li class="flex items-center justify-between gap-3 py-3">
+          <span class="flex items-center gap-3 text-sm text-fg-muted"><svg lucideDatabase [size]="16"></svg>Banco de dados</span>
+          @switch (status()?.system?.database) {
+            @case ('healthy') { <hub-status-pill label="Operacional" tone="success" /> }
+            @case ('unavailable') { <hub-status-pill label="Indisponível" tone="danger" /> }
+            @default { <hub-status-pill label="Desconhecido" /> }
+          }
+        </li>
+        <li class="flex items-center justify-between gap-3 py-3">
+          <span class="flex items-center gap-3 text-sm text-fg-muted"><svg lucideRadio [size]="16"></svg>Tempo real</span>
+          @switch (realtimeState()) {
+            @case ('connected') { <hub-status-pill label="Conectado" tone="success" /> }
+            @case ('server-stopped') { <hub-status-pill label="Servidor encerrado" tone="danger" /> }
+            @case ('disconnected') { <hub-status-pill label="Desconectado" tone="danger" /> }
+            @default { <hub-status-pill label="Reconectando" tone="warning" [pulse]="true" /> }
+          }
+        </li>
+        <li class="flex items-center justify-between gap-3 py-3">
+          <span class="flex items-center gap-3 text-sm text-fg-muted"><svg lucideUsers [size]="16"></svg>Clientes conectados</span>
+          <span class="text-sm font-medium tabular-nums text-fg">{{ connectedClients() ?? '—' }}</span>
+        </li>
+        <li class="flex items-center justify-between gap-3 py-3">
+          <span class="flex items-center gap-3 text-sm text-fg-muted">
+            @if (host()?.activeUseHttps) { <svg lucideLock [size]="16"></svg> } @else { <svg lucideGlobe [size]="16"></svg> }
+            Acesso
+          </span>
+          @if (host(); as h) {
+            <span class="text-right text-sm text-fg">
+              {{ h.activeListenAddress === '127.0.0.1' || h.activeListenAddress === '::1' ? 'Somente este computador' : 'Rede local' }}
+              <span class="block text-xs text-fg-subtle">{{ h.activeUseHttps ? 'https' : 'http' }} · porta {{ h.activePort }}</span>
+            </span>
+          } @else {
+            <span class="text-sm text-fg-subtle">—</span>
+          }
+        </li>
+        <li class="flex items-center justify-between gap-3 pt-3">
+          <span class="text-sm text-fg-muted">Em execução há</span>
+          <span class="text-sm font-medium tabular-nums text-fg">{{ uptime() }}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <!-- Integrations -->
+    <section class="panel p-6" aria-labelledby="integrations-title">
+      <h2 id="integrations-title" class="panel-title">Integrações</h2>
+      <p class="mt-1 text-xs text-fg-subtle">Módulos sem implementação nesta versão não exibem dados.</p>
+      <ul class="mt-4 space-y-2">
+        @for (module of integrations(); track module.key) {
+          <li class="flex items-center justify-between gap-3 rounded-xl bg-white/[0.02] px-4 py-3 ring-1 ring-line">
+            <span class="text-sm text-fg">{{ module.name }}</span>
+            @if (module.availability === 'available') {
+              <hub-status-pill label="Disponível" tone="success" />
+            } @else {
+              <hub-status-pill [label]="'Fase ' + module.plannedPhase" [dot]="false" />
+            }
+          </li>
+        } @empty {
+          <li class="text-sm text-fg-subtle">Estado das integrações indisponível.</li>
+        }
+      </ul>
+    </section>
+
+    <!-- Shortcuts -->
+    <section class="panel p-6" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title" class="panel-title">Atalhos</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <a routerLink="/settings" class="shortcut group">
+          <svg lucideSettings [size]="20" class="text-accent"></svg>
+          <span class="flex-1">
+            <span class="block text-sm font-medium text-fg">Configurações</span>
+            <span class="block text-xs text-fg-subtle">Aparência, rede e segurança</span>
+          </span>
+          <svg lucideArrowRight [size]="16" class="text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-fg"></svg>
+        </a>
+        <a routerLink="/console" class="shortcut group">
+          <svg lucideTv [size]="20" class="text-accent"></svg>
+          <span class="flex-1">
+            <span class="block text-sm font-medium text-fg">Console</span>
+            <span class="block text-xs text-fg-subtle">Cadastro e conectividade</span>
+          </span>
+          <svg lucideArrowRight [size]="16" class="text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-fg"></svg>
+        </a>
+        <a routerLink="/remote-play" class="shortcut group">
+          <svg lucideMonitorPlay [size]="20" class="text-accent"></svg>
+          <span class="flex-1">
+            <span class="block text-sm font-medium text-fg">Remote Play</span>
+            <span class="block text-xs text-fg-subtle">Sessões via Chiaki-ng</span>
+          </span>
+          <svg lucideArrowRight [size]="16" class="text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-fg"></svg>
+        </a>
+        <a routerLink="/assistant" class="shortcut group">
+          <svg lucideBot [size]="20" class="text-accent"></svg>
+          <span class="flex-1">
+            <span class="block text-sm font-medium text-fg">AI Assistant</span>
+            <span class="block text-xs text-fg-subtle">Agente com ferramentas</span>
+          </span>
+          <svg lucideArrowRight [size]="16" class="text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-fg"></svg>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>

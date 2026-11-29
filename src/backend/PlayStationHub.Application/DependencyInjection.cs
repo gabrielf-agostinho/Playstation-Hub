@@ -1,0 +1,20 @@
+using Microsoft.Extensions.DependencyInjection;
+using PlayStationHub.Application.Hosting;
+using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.Security;
+using PlayStationHub.Application.SystemStatus;
+
+namespace PlayStationHub.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<PreferencesService>();
+        services.AddScoped<AdministratorAccountService>();
+        services.AddScoped<HostSettingsService>();
+        services.AddScoped<SystemStatusService>();
+        return services;
+    }
+}

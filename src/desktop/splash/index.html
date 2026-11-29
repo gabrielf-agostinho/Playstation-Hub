@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlayStation Hub</title>
+  <link rel="stylesheet" href="splash.css">
+</head>
+<body>
+  <main>
+    <svg width="64" height="64" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="rgb(76 132 255 / .15)" stroke="rgb(76 132 255 / .4)" stroke-width="1.5"/>
+      <circle cx="16" cy="16" r="7.5" stroke="#4c84ff" stroke-width="2.25"/>
+      <circle cx="16" cy="16" r="2.75" fill="#e8ebf4"/>
+      <circle cx="16" cy="8.5" r="1.6" fill="#4c84ff"/>
+    </svg>
+
+    <section id="loading">
+      <h1>PlayStation Hub</h1>
+      <p class="muted">Iniciando serviços locais…</p>
+      <div class="bar" role="progressbar" aria-label="Iniciando"><span></span></div>
+    </section>
+
+    <section id="failure" hidden>
+      <h1>Não foi possível iniciar</h1>
+      <p id="message"></p>
+      <pre id="details" hidden></pre>
+      <p id="logs" class="muted" hidden></p>
+      <button id="retry" type="button">Tentar novamente</button>
+    </section>
+  </main>
+  <script src="splash.js"></script>
+</body>
+</html>

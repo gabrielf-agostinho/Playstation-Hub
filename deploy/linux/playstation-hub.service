@@ -1,0 +1,24 @@
+# Runs the PlayStation Hub backend as a per-user service (web mode, no desktop window).
+#
+# Install:
+#   mkdir -p ~/.local/share/playstation-hub-app
+#   cp -r artifacts/backend/linux-x64/. ~/.local/share/playstation-hub-app/
+#   cp deploy/linux/playstation-hub.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now playstation-hub
+#
+# Data, configuration and logs follow the XDG directories (see docs/configuration.md);
+# the application folder above can be replaced on update without touching them.
+
+[Unit]
+Description=PlayStation Hub (web)
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/share/playstation-hub-app/PlayStationHub.Api
+WorkingDirectory=%h/.local/share/playstation-hub-app
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

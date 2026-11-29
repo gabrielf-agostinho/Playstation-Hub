@@ -1,0 +1,92 @@
+using System.Net;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using PlayStationHub.Api;
+using PlayStationHub.Api.Hosting;
+using PlayStationHub.Application.Abstractions;
+using PlayStationHub.Infrastructure.Paths;
+using PlayStationHub.Infrastructure.Security;
+
+namespace PlayStationHub.IntegrationTests.Infrastructure;
+
+/// <summary>
+/// Runs the real application pipeline (SQLite, migrations, auth, SignalR) on an in-memory server,
+/// with its data isolated in a temporary directory.
+/// </summary>
+public sealed class HubTestHost : IAsyncDisposable
+{
+    public static readonly IPAddress LanAddress = IPAddress.Parse("192.168.1.50");
+
+    private readonly bool _ownsDirectory;
+
+    private HubTestHost(WebApplication app, string root, bool ownsDirectory, DesktopSession? desktop)
+    {
+        App = app;
+        Root = root;
+        _ownsDirectory = ownsDirectory;
+        Desktop = desktop;
+    }
+
+    public WebApplication App { get; }
+
+    public string Root { get; }
+
+    public DesktopSession? Desktop { get; }
+
+    public TestServer Server => App.GetTestServer();
+
+    public static async Task<HubTestHost> StartAsync(string? root = null, DesktopSession? desktop = null)
+    {
+        var ownsDirectory = root is null;
+        root ??= Directory.CreateTempSubdirectory("pshub-it-").FullName;
+        var paths = HubPaths.Resolve(name => name == HubPaths.HomeEnvironmentVariable ? root : null, AppContext.BaseDirectory, OperatingSystem.IsWindows(), root);
+
+        var app = await HubApplication.BuildAsync([], paths, desktop, builder =>
+        {
+            builder.WebHost.UseTestServer();
+            builder.Services.AddSingleton<IPasswordHasher>(new Pbkdf2PasswordHasher(iterations: 1_000));
+            builder.Services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
+        });
+
+        await app.StartAsync();
+        return new HubTestHost(app, root, ownsDirectory, desktop);
+    }
+
+    /// <summary>Creates a client that keeps cookies and appears to connect from <paramref name="remoteAddress"/>.</summary>
+    public HubClient CreateClient(IPAddress? remoteAddress = null) =>
+        new(Server, remoteAddress ?? IPAddress.Loopback);
+
+    public async ValueTask DisposeAsync()
+    {
+        await App.StopAsync();
+        await App.DisposeAsync();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        if (_ownsDirectory)
+        {
+            Directory.Delete(Root, recursive: true);
+        }
+    }
+
+    /// <summary>TestServer leaves the remote address empty; tests choose it per client through a header.</summary>
+    private sealed class RemoteAddressStartupFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextMiddleware) =>
+            {
+                if (context.Request.Headers.TryGetValue(HubClient.RemoteAddressHeader, out var value)
+                    && IPAddress.TryParse(value, out var address))
+                {
+                    context.Connection.RemoteIpAddress = address;
+                }
+
+                return nextMiddleware(context);
+            });
+            next(app);
+        };
+    }
+}

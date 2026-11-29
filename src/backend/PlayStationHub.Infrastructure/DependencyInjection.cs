@@ -1,0 +1,29 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PlayStationHub.Application.Abstractions;
+using PlayStationHub.Infrastructure.Hosting;
+using PlayStationHub.Infrastructure.Paths;
+using PlayStationHub.Infrastructure.Persistence;
+using PlayStationHub.Infrastructure.Persistence.Repositories;
+using PlayStationHub.Infrastructure.Security;
+
+namespace PlayStationHub.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, HubPaths paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+
+        services.AddSingleton(paths);
+        services.AddDbContext<HubDbContext>(options =>
+            options.UseSqlite($"Data Source={paths.DatabaseFile};Foreign Keys=True"));
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<HubDbContext>());
+        services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
+        services.AddScoped<IAdministratorCredentialRepository, AdministratorCredentialRepository>();
+        services.AddScoped<IDatabaseStatusProbe, DatabaseStatusProbe>();
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.AddSingleton<IHostSettingsStore>(new JsonHostSettingsStore(paths.HostSettingsFile));
+        return services;
+    }
+}

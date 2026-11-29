@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PlayStationHub.Application\PlayStationHub.Application.csproj" />
+    <ProjectReference Include="..\PlayStationHub.Domain\PlayStationHub.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PlayStationHub.UnitTests" />
+    <InternalsVisibleTo Include="PlayStationHub.IntegrationTests" />
+  </ItemGroup>
+
+</Project>
