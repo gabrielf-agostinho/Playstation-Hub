@@ -20,6 +20,7 @@ public static class DependencyInjection
             options.UseSqlite($"Data Source={paths.DatabaseFile};Foreign Keys=True"));
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<HubDbContext>());
         services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
+        services.AddScoped<IGameConsoleRepository, GameConsoleRepository>();
         services.AddScoped<IAdministratorCredentialRepository, AdministratorCredentialRepository>();
         services.AddScoped<IDatabaseStatusProbe, DatabaseStatusProbe>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
