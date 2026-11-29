@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/gabrielf-agostinho/Playstation-Hub/security/advisories/new
+    about: Reporte vulnerabilidades em privado, nunca em issue pública.

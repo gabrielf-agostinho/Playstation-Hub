@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: weekly }
+    commit-message: { prefix: build, include: scope }
+    labels: [dependencies, "area: backend"]
+    groups:
+      microsoft:
+        patterns: ["Microsoft.*"]
+      testing:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+
+  - package-ecosystem: npm
+    directory: /src/frontend/playstation-hub-ui
+    schedule: { interval: weekly }
+    commit-message: { prefix: build, include: scope }
+    labels: [dependencies, "area: frontend"]
+    groups:
+      angular:
+        patterns: ["@angular/*", "@angular-devkit/*"]
+
+  - package-ecosystem: npm
+    directory: /src/desktop
+    schedule: { interval: weekly }
+    commit-message: { prefix: build, include: scope }
+    labels: [dependencies, "area: desktop"]
+
+  - package-ecosystem: cargo
+    directory: /src/desktop/src-tauri
+    schedule: { interval: weekly }
+    commit-message: { prefix: build, include: scope }
+    labels: [dependencies, "area: desktop"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    commit-message: { prefix: ci }
+    labels: [dependencies, "area: infra"]

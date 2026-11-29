@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (.NET)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build PlayStationHub.slnx
+      - name: Testes (unitários, integração e arquitetura)
+        run: dotnet test --solution PlayStationHub.slnx --no-build
+
+  frontend:
+    name: Frontend (Angular)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/frontend/playstation-hub-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/frontend/playstation-hub-ui/package-lock.json
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Testes
+        run: npm test
+
+  desktop:
+    name: Desktop (Rust)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/desktop/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências do Tauri
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src/desktop/src-tauri
+      # tauri-build requires the bundled resource folder to exist; the backend itself is not needed to compile.
+      - name: Pasta de recursos do backend
+        working-directory: .
+        run: mkdir -p artifacts/backend/linux-x64
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Testes
+        run: cargo test
+
+  scripts:
+    name: Scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxe dos scripts
+        run: for f in scripts/*.sh scripts/tests/*.sh .githooks/*; do bash -n "$f"; done
+      - name: Validador de mensagens de commit
+        run: scripts/tests/check-commit-message.test.sh
