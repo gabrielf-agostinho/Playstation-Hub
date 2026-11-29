@@ -1,3 +1,4 @@
+using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Preferences;
 
@@ -9,4 +10,10 @@ public interface IHubEventPublisher
     Task PreferencesChangedAsync(PreferencesDto preferences, CancellationToken cancellationToken);
 
     Task HostSettingsChangedAsync(HostSettingsDto settings, CancellationToken cancellationToken);
+
+    Task ConsoleAddedAsync(ConsoleDto console, CancellationToken cancellationToken);
+
+    Task ConsoleUpdatedAsync(ConsoleDto console, CancellationToken cancellationToken);
+
+    Task ConsoleRemovedAsync(Guid consoleId, CancellationToken cancellationToken);
 }

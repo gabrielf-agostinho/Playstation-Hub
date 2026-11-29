@@ -104,7 +104,8 @@ public sealed class SettingsTests
         var json = await client.Http.GetStringAsync("/api/system/status", TestContext.Current.CancellationToken);
 
         Assert.Contains("\"database\":\"healthy\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"key\":\"console\",\"name\":\"Console\",\"availability\":\"notImplemented\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"key\":\"console\",\"name\":\"Console\",\"availability\":\"available\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"key\":\"remote-play\",\"name\":\"Remote Play\",\"availability\":\"notImplemented\"", json, StringComparison.Ordinal);
     }
 
     [Fact]

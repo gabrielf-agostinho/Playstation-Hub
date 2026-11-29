@@ -1,3 +1,4 @@
+using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Preferences;
 
@@ -9,6 +10,12 @@ public interface IEventsClient
     Task PreferencesChanged(PreferencesDto preferences);
 
     Task HostSettingsChanged(HostSettingsDto settings);
+
+    Task ConsoleAdded(ConsoleDto console);
+
+    Task ConsoleUpdated(ConsoleDto console);
+
+    Task ConsoleRemoved(Guid consoleId);
 
     Task ConnectedClientsChanged(int count);
 

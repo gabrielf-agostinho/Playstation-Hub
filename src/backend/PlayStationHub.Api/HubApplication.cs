@@ -169,6 +169,7 @@ public static class HubApplication
         app.MapAuthEndpoints();
         app.MapPreferencesEndpoints();
         app.MapHostSettingsEndpoints();
+        app.MapConsoleEndpoints();
         app.MapHub<EventsHub>(EventsHub.Path);
 
         app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
