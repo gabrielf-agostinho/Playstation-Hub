@@ -5,6 +5,9 @@ updates:
     schedule: { interval: weekly }
     commit-message: { prefix: build, include: scope }
     labels: [dependencies, "area: backend"]
+    ignore:
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
     groups:
       microsoft:
         patterns: ["Microsoft.*"]
@@ -16,6 +19,11 @@ updates:
     schedule: { interval: weekly }
     commit-message: { prefix: build, include: scope }
     labels: [dependencies, "area: frontend"]
+    ignore:
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@angular-devkit/*"
+        update-types: ["version-update:semver-major"]
     groups:
       angular:
         patterns: ["@angular/*", "@angular-devkit/*"]

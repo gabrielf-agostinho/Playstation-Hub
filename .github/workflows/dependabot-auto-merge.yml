@@ -1,0 +1,35 @@
+name: Dependabot auto-merge
+
+# Turns on GitHub auto-merge for Dependabot patch and minor updates. The merge itself only happens
+# after every required check of the main ruleset passes; major updates still wait for a human.
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Auto-merge (Dependabot)
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'gabrielf-agostinho/Playstation-Hub'
+    steps:
+      - name: Metadados da atualização
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Ativar auto-merge (patch e minor)
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sinalizar atualização major
+        if: steps.metadata.outputs.update-type == 'version-update:semver-major'
+        run: 'gh pr comment "$PR_URL" --body "Atualização **major**: revise o changelog e faça o merge manualmente."'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
