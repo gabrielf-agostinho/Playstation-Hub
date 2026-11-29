@@ -4,6 +4,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+printf '\n\033[1;34m==> Validador de mensagens de commit\033[0m\n'
+"$ROOT/scripts/tests/check-commit-message.test.sh"
+
 printf '\n\033[1;34m==> Testes .NET\033[0m\n'
 dotnet test --solution "$ROOT/PlayStationHub.slnx"
 

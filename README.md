@@ -53,6 +53,7 @@ scripts/test.sh     # .NET (unitários, integração, arquitetura), Angular e Ru
 - [Arquitetura e decisões](docs/architecture.md)
 - [Desenvolvimento, execução e compilação](docs/development.md)
 - [Configuração, caminhos e segurança](docs/configuration.md)
+- [Como contribuir](CONTRIBUTING.md)
 
 ## Licença e marcas
 

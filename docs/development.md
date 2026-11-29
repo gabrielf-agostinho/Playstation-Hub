@@ -14,6 +14,13 @@ roda todos os testes. A task **Dev: backend + frontend** sobe o `dotnet watch` e
 Para depurar (F5), `.vscode/launch.json` oferece backend .NET, frontend no Chrome, o composto
 **Full stack** e o shell Tauri (requer a extensão CodeLLDB).
 
+Depois de clonar, ative os hooks do git (validam Conventional Commits; veja
+[CONTRIBUTING.md](../CONTRIBUTING.md#conventional-commits)):
+
+```bash
+scripts/setup-git-hooks.sh
+```
+
 Ferramentas locais .NET (como `dotnet-ef`) estão em `dotnet-tools.json`:
 
 ```bash

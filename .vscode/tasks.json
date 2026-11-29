@@ -181,9 +181,9 @@
     // ---------- Utilitários ----------
     {
       "label": "Setup: restaurar dependências",
-      "detail": "dotnet tool restore, dotnet restore e npm ci (frontend e desktop)",
+      "detail": "Hooks do git, dotnet tool restore, dotnet restore e npm ci (frontend e desktop)",
       "type": "shell",
-      "command": "dotnet tool restore && dotnet restore PlayStationHub.slnx && (cd src/frontend/playstation-hub-ui && npm ci) && (cd src/desktop && npm ci)",
+      "command": "bash scripts/setup-git-hooks.sh && dotnet tool restore && dotnet restore PlayStationHub.slnx && (cd src/frontend/playstation-hub-ui && npm ci) && (cd src/desktop && npm ci)",
       "problemMatcher": []
     },
     {
