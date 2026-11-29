@@ -19,7 +19,7 @@ tauri = { version = "2", features = [] }
 getrandom = "0.3"
 
 [target.'cfg(unix)'.dependencies]
-signal-hook = "0.3"
+signal-hook = "0.4"
 
 [profile.release]
 codegen-units = 1
