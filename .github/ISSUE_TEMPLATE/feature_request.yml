@@ -1,0 +1,39 @@
+name: Funcionalidade
+description: Sugira uma nova funcionalidade ou melhoria.
+title: "[Feature] "
+labels: ["type: feature", "status: triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Que necessidade ou dificuldade esta funcionalidade resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Como você imagina a solução?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Console
+        - Remote Play
+        - Games
+        - Achievements / PSN
+        - Automation
+        - AI Assistant
+        - Interface
+        - Desktop / Instalação
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
