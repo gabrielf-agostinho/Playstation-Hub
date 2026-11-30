@@ -38,9 +38,12 @@ public sealed class ChiakiConfigFormatException : Exception
 
 public interface IChiakiConfigSource
 {
-    /// <summary>Reads Chiaki-ng's configuration on the hub's own computer; null when none is found.</summary>
+    /// <summary>
+    /// Reads Chiaki-ng's configuration on the hub's own computer; null when none is found. Flatpak and the other
+    /// installations keep separate files, so the one of <paramref name="installation"/> is tried first.
+    /// </summary>
     /// <exception cref="ChiakiConfigFormatException">The file exists but cannot be understood.</exception>
-    Task<ChiakiConfig?> ReadLocalAsync(CancellationToken cancellationToken);
+    Task<ChiakiConfig?> ReadLocalAsync(CancellationToken cancellationToken, ChiakiInstallationKind? installation = null);
 
     /// <exception cref="ChiakiConfigFormatException">The content is not a Chiaki-ng configuration.</exception>
     ChiakiConfig Parse(string content);
