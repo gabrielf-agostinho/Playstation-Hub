@@ -57,6 +57,23 @@ export interface SystemStatusResponse {
   connectedClients: number;
 }
 
+export interface GameConsole {
+  id: string;
+  name: string;
+  ipAddress: string;
+  macAddress: string | null;
+  hostId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveConsole {
+  name: string;
+  ipAddress: string;
+  macAddress: string | null;
+  hostId: string | null;
+}
+
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {
   title?: string;

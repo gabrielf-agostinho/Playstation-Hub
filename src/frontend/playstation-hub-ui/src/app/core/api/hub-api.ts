@@ -2,10 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  GameConsole,
   HostSettings,
   HostSettingsUpdate,
   Preferences,
   PreferencesUpdate,
+  SaveConsole,
   SessionState,
   SystemStatusResponse,
 } from './api.models';
@@ -52,5 +54,21 @@ export class HubApi {
 
   getSystemStatus(): Observable<SystemStatusResponse> {
     return this.http.get<SystemStatusResponse>('/api/system/status');
+  }
+
+  listConsoles(): Observable<GameConsole[]> {
+    return this.http.get<GameConsole[]>('/api/consoles');
+  }
+
+  createConsole(console: SaveConsole): Observable<GameConsole> {
+    return this.http.post<GameConsole>('/api/consoles', console);
+  }
+
+  updateConsole(id: string, console: SaveConsole): Observable<GameConsole> {
+    return this.http.put<GameConsole>(`/api/consoles/${id}`, console);
+  }
+
+  deleteConsole(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/consoles/${id}`);
   }
 }

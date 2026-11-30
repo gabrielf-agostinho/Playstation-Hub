@@ -4,7 +4,6 @@ import {
   LucideGamepad2,
   LucideMonitorPlay,
   LucideTrophy,
-  LucideTv,
   LucideWorkflow,
 } from '@lucide/angular';
 import { authGuard, guestGuard, setupGuard } from './core/auth/auth.guards';
@@ -41,13 +40,11 @@ export const routes: Routes = [
         title: 'Dashboard · PlayStation Hub',
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
-      placeholder('console', 'Console', {
-        moduleKey: 'console',
-        title: 'Console',
-        description: 'Cadastro, descoberta e monitoramento do PlayStation 5.',
-        icon: LucideTv,
-        capabilities: ['Cadastro manual e por descoberta', 'Verificação de conectividade', 'Despertar o console', 'Histórico de conexões'],
-      }),
+      {
+        path: 'console',
+        title: 'Console · PlayStation Hub',
+        loadComponent: () => import('./features/console/console-page').then((m) => m.ConsolePage),
+      },
       placeholder('games', 'Games', {
         moduleKey: 'games',
         title: 'Games',
