@@ -118,10 +118,41 @@ export interface MonitoringSettings {
   minimumIntervalSeconds: number;
   maximumIntervalSeconds: number;
   freshnessWindowSeconds: number;
+  historyRetentionDays: number;
   updatedAt: string;
 }
 
-export type MonitoringSettingsUpdate = Pick<MonitoringSettings, 'enabled' | 'intervalSeconds'>;
+export type MonitoringSettingsUpdate = Pick<MonitoringSettings, 'enabled' | 'intervalSeconds' | 'historyRetentionDays'>;
+
+export type ConnectionEventKind = 'check' | 'stateChanged';
+
+export interface ConnectionEvent {
+  id: number;
+  consoleId: string;
+  consoleName: string;
+  occurredAt: string;
+  kind: ConnectionEventKind;
+  state: ConsoleState;
+  previousState: ConsoleState | null;
+  reachability: NetworkReachability;
+  detail: string | null;
+}
+
+export interface ConnectionHistoryPage {
+  items: ConnectionEvent[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface ConnectionHistoryQuery {
+  consoleId?: string | null;
+  from?: string | null;
+  to?: string | null;
+  includeChecks?: boolean;
+  page?: number;
+  pageSize?: number;
+}
 
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {

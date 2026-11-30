@@ -9,6 +9,7 @@ import { consoleClock } from '../../shared/console/console-clock';
 import { ConsoleStateBadges } from '../../shared/console/console-state-badges';
 import { presentReachability } from '../../core/consoles/console-status';
 import { formatRelative } from '../../shared/time';
+import { ConnectionHistory } from './connection-history';
 import { ConsoleDiscovery } from './console-discovery';
 import { ConsoleForm } from './console-form';
 
@@ -23,6 +24,7 @@ type Editing = 'new' | string | null;
     ConsoleStateBadges,
     ConsoleForm,
     ConsoleDiscovery,
+    ConnectionHistory,
     LucideTv,
     LucidePlus,
     LucidePencil,
@@ -159,6 +161,10 @@ type Editing = 'new' | string | null;
         }
       } @else if (!loadError()) {
         <p class="flex items-center gap-2 text-sm text-fg-muted"><svg lucideLoaderCircle [size]="16" class="animate-spin"></svg>Carregando consoles…</p>
+      }
+
+      @if (store.consoles()?.length) {
+        <hub-connection-history />
       }
 
     </div>

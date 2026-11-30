@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { LucideLoaderCircle } from '@lucide/angular';
 import { MonitoringSettings } from '../../core/api/api.models';
@@ -51,12 +51,25 @@ const intervalOptions = [
           }
         </div>
 
+        <div>
+          <label for="history-retention" class="field-label">Manter histórico de conexões por</label>
+          <div class="flex items-center gap-2">
+            <input id="history-retention" type="number" class="input w-28" formControlName="historyRetentionDays" min="1" max="365" />
+            <span class="text-sm text-fg-muted">dias</span>
+          </div>
+          @if (retentionError(); as message) {
+            <p class="field-error">{{ message }}</p>
+          } @else {
+            <p class="field-hint">Eventos mais antigos são apagados automaticamente (de 1 a 365 dias).</p>
+          }
+        </div>
+
         @if (error(); as message) {
           <p class="alert alert-danger" role="alert">{{ message }}</p>
         }
 
         <div class="flex items-center gap-3">
-          <button type="submit" class="btn-primary" [disabled]="form.pristine || busy()">
+          <button type="submit" class="btn-primary" [disabled]="form.pristine || form.invalid || busy()">
             @if (busy()) { <svg lucideLoaderCircle [size]="16" class="animate-spin"></svg> }
             Salvar monitoramento
           </button>
@@ -81,10 +94,12 @@ export class MonitoringSettingsForm {
   protected readonly saved = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly intervalError = signal<string | null>(null);
+  protected readonly retentionError = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     enabled: [true],
     intervalSeconds: [30],
+    historyRetentionDays: [30, [Validators.required, Validators.min(1), Validators.max(365)]],
   });
 
   constructor() {
@@ -106,6 +121,7 @@ export class MonitoringSettingsForm {
     this.saved.set(false);
     this.error.set(null);
     this.intervalError.set(null);
+    this.retentionError.set(null);
     try {
       const updated = await firstValueFrom(this.api.updateMonitoringSettings(this.form.getRawValue()));
       this.form.markAsPristine();
@@ -113,7 +129,8 @@ export class MonitoringSettingsForm {
       this.saved.set(true);
     } catch (error) {
       this.intervalError.set(fieldError(error, 'intervalSeconds'));
-      this.error.set(this.intervalError() ? null : describeError(error));
+      this.retentionError.set(fieldError(error, 'historyRetentionDays'));
+      this.error.set(this.intervalError() || this.retentionError() ? null : describeError(error));
     } finally {
       this.busy.set(false);
     }
@@ -123,7 +140,11 @@ export class MonitoringSettingsForm {
   private apply(settings: MonitoringSettings): void {
     this.settings.set(settings);
     if (this.form.pristine) {
-      this.form.reset({ enabled: settings.enabled, intervalSeconds: settings.intervalSeconds });
+      this.form.reset({
+        enabled: settings.enabled,
+        intervalSeconds: settings.intervalSeconds,
+        historyRetentionDays: settings.historyRetentionDays,
+      });
     }
   }
 }

@@ -1,7 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  ConnectionHistoryPage,
+  ConnectionHistoryQuery,
   DiscoverySnapshot,
   GameConsole,
   HostSettings,
@@ -77,6 +79,16 @@ export class HubApi {
 
   checkConsole(id: string): Observable<GameConsole> {
     return this.http.post<GameConsole>(`/api/consoles/${id}/check`, {});
+  }
+
+  getConnectionHistory(query: ConnectionHistoryQuery): Observable<ConnectionHistoryPage> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, String(value));
+      }
+    }
+    return this.http.get<ConnectionHistoryPage>('/api/consoles/history', { params });
   }
 
   getMonitoringSettings(): Observable<MonitoringSettings> {
