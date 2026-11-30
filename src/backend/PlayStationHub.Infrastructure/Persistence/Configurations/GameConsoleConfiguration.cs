@@ -20,6 +20,17 @@ internal sealed class GameConsoleConfiguration : IEntityTypeConfiguration<GameCo
         builder.Property(c => c.CreatedAt).IsRequired();
         builder.Property(c => c.UpdatedAt).IsRequired();
 
+        builder.OwnsOne(c => c.Pairing, pairing =>
+        {
+            pairing.ToTable("ConsolePairings");
+            pairing.WithOwner().HasForeignKey("ConsoleId");
+            pairing.Property(p => p.Source).HasConversion<string>().HasMaxLength(16);
+            pairing.Property(p => p.ProtectedRegistKey).IsRequired();
+            pairing.Property(p => p.ProtectedRpKey).IsRequired();
+            pairing.Property(p => p.PairedAt).IsRequired();
+        });
+        builder.Navigation(c => c.Pairing).AutoInclude();
+
         // The service checks these first to report a field error; the indexes guard against races.
         builder.HasIndex(c => c.IpAddress).IsUnique();
         builder.HasIndex(c => c.HostId).IsUnique();

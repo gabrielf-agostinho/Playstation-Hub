@@ -200,6 +200,43 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.ToTable("AdministratorCredentials", (string)null);
                 });
 
+            modelBuilder.Entity("PlayStationHub.Domain.Consoles.GameConsole", b =>
+                {
+                    b.OwnsOne("PlayStationHub.Domain.Pairing.ConsolePairing", "Pairing", b1 =>
+                        {
+                            b1.Property<Guid>("ConsoleId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<DateTimeOffset>("PairedAt")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<string>("ProtectedRegistKey")
+                                .IsRequired()
+                                .HasColumnType("TEXT");
+
+                            b1.Property<string>("ProtectedRpKey")
+                                .IsRequired()
+                                .HasColumnType("TEXT");
+
+                            b1.Property<uint>("RpKeyType")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<string>("Source")
+                                .IsRequired()
+                                .HasMaxLength(16)
+                                .HasColumnType("TEXT");
+
+                            b1.HasKey("ConsoleId");
+
+                            b1.ToTable("ConsolePairings", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("ConsoleId");
+                        });
+
+                    b.Navigation("Pairing");
+                });
+
             modelBuilder.Entity("PlayStationHub.Domain.History.ConnectionEvent", b =>
                 {
                     b.HasOne("PlayStationHub.Domain.Consoles.GameConsole", null)

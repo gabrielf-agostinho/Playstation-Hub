@@ -1,4 +1,5 @@
 using PlayStationHub.Domain.Consoles;
+using PlayStationHub.Domain.Pairing;
 
 namespace PlayStationHub.Application.Consoles;
 
@@ -9,6 +10,7 @@ public sealed record ConsoleDto(
     string? MacAddress,
     string? HostId,
     ConsoleStatusDto Status,
+    ConsolePairingDto? Pairing,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt)
 {
@@ -19,6 +21,7 @@ public sealed record ConsoleDto(
         console.MacAddress,
         console.HostId,
         ConsoleStatusDto.From(console, now, freshnessWindow),
+        console.Pairing is { } pairing ? new ConsolePairingDto(pairing.Source, pairing.PairedAt) : null,
         console.CreatedAt,
         console.UpdatedAt);
 }
@@ -46,5 +49,8 @@ public sealed record ConsoleStatusDto(
         console.StateChangedAt,
         console.LastCheckedAt + freshnessWindow);
 }
+
+/// <summary>Only whether and how the console is paired; the keys never leave the backend.</summary>
+public sealed record ConsolePairingDto(PairingSource Source, DateTimeOffset PairedAt);
 
 public sealed record SaveConsoleCommand(string Name, string IpAddress, string? MacAddress, string? HostId);
