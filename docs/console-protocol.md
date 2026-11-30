@@ -161,5 +161,10 @@ investigação #10.
 
   A janela de validade é o dobro do intervalo de monitoramento, com mínimo de 60 s. Alterar o IP ou o
   `host-id` de um console descarta a evidência anterior.
+- **Histórico (#7):** cada verificação e cada transição ficam em `ConnectionEvents` (horários em ticks
+  UTC, pois o SQLite não ordena `DateTimeOffset`). Transições comparam com o último estado *observado*:
+  uma evidência que só expirou e foi renovada com o mesmo resultado não é uma mudança. A listagem
+  mostra só transições por padrão (`includeChecks=true` inclui as verificações). Retenção configurável
+  de 1 a 365 dias (padrão 30), aplicada a cada hora.
 - **Monitoramento periódico:** intervalo configurável (15 s a 1 h, padrão 30 s); só roda enquanto há
   algum cliente conectado ao canal em tempo real. Sem clientes, nada é verificado e o estado expira.
