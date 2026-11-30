@@ -8,6 +8,7 @@ public sealed record MonitoringSettingsDto(
     int MinimumIntervalSeconds,
     int MaximumIntervalSeconds,
     int FreshnessWindowSeconds,
+    int HistoryRetentionDays,
     DateTimeOffset UpdatedAt)
 {
     public static MonitoringSettingsDto From(MonitoringSettings settings) => new(
@@ -16,7 +17,9 @@ public sealed record MonitoringSettingsDto(
         MonitoringSettings.MinimumIntervalSeconds,
         MonitoringSettings.MaximumIntervalSeconds,
         (int)settings.FreshnessWindow.TotalSeconds,
+        settings.HistoryRetentionDays,
         settings.UpdatedAt);
 }
 
-public sealed record UpdateMonitoringSettingsCommand(bool Enabled, int IntervalSeconds);
+/// <param name="HistoryRetentionDays">Kept unchanged when omitted.</param>
+public sealed record UpdateMonitoringSettingsCommand(bool Enabled, int IntervalSeconds, int? HistoryRetentionDays = null);

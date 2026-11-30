@@ -1,6 +1,8 @@
 using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Consoles.Discovery;
+using PlayStationHub.Application.History;
 using PlayStationHub.Application.Monitoring;
+using PlayStationHub.Domain.History;
 
 namespace PlayStationHub.Api.Endpoints;
 
@@ -23,6 +25,21 @@ internal static class ConsoleEndpoints
         {
             discovery.Cancel();
             return TypedResults.Accepted("/api/consoles/discovery");
+        });
+
+        group.MapGet("/history", (
+            Guid? consoleId,
+            DateTimeOffset? from,
+            DateTimeOffset? to,
+            bool? includeChecks,
+            int? page,
+            int? pageSize,
+            ConnectionHistoryService history,
+            CancellationToken cancellationToken) =>
+        {
+            // Periodic checks dominate the history; by default only transitions are listed.
+            IReadOnlyCollection<ConnectionEventKind> kinds = includeChecks == true ? [] : [ConnectionEventKind.StateChanged];
+            return history.ListAsync(new ConnectionHistoryQuery(consoleId, from, to, kinds, page ?? 1, pageSize ?? 25), cancellationToken);
         });
 
         group.MapGet("/{id:guid}", async Task<IResult> (Guid id, ConsoleService service, CancellationToken cancellationToken) =>

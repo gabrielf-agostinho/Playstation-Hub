@@ -30,7 +30,7 @@ public sealed class MonitoringSettingsService(
             repository.Add(settings);
         }
 
-        settings.Update(command.Enabled, command.IntervalSeconds, now);
+        settings.Update(command.Enabled, command.IntervalSeconds, command.HistoryRetentionDays ?? settings.HistoryRetentionDays, now);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var dto = MonitoringSettingsDto.From(settings);

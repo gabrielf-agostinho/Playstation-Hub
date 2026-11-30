@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
         services.AddScoped<IGameConsoleRepository, GameConsoleRepository>();
         services.AddScoped<IMonitoringSettingsRepository, MonitoringSettingsRepository>();
+        services.AddScoped<IConnectionHistoryRepository, ConnectionHistoryRepository>();
         services.AddScoped<IAdministratorCredentialRepository, AdministratorCredentialRepository>();
         services.AddScoped<IDatabaseStatusProbe, DatabaseStatusProbe>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();

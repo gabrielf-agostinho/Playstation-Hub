@@ -1,5 +1,6 @@
 using PlayStationHub.Api.Realtime;
 using PlayStationHub.Application.Consoles.Discovery;
+using PlayStationHub.Application.History;
 using PlayStationHub.Application.Monitoring;
 
 namespace PlayStationHub.Api.Hosting;
@@ -17,12 +18,22 @@ internal sealed class ConsoleMonitorWorker(
     /// <summary>How often the worker re-reads settings and presence; the check interval itself is configurable.</summary>
     internal static readonly TimeSpan Tick = TimeSpan.FromSeconds(5);
 
+    private static readonly TimeSpan PurgeInterval = TimeSpan.FromHours(1);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         DateTimeOffset? lastRun = null;
+        DateTimeOffset? lastPurge = null;
         using var timer = new PeriodicTimer(Tick, timeProvider);
         do
         {
+            // Retention applies whether or not anyone is watching.
+            if (lastPurge is null || timeProvider.GetUtcNow() - lastPurge >= PurgeInterval)
+            {
+                lastPurge = timeProvider.GetUtcNow();
+                await PurgeHistoryAsync(stoppingToken).ConfigureAwait(false);
+            }
+
             if (connections.Count == 0)
             {
                 continue;
@@ -52,5 +63,18 @@ internal sealed class ConsoleMonitorWorker(
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
+    }
+
+    private async Task PurgeHistoryAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<ConnectionHistoryService>().PurgeAsync(stoppingToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "Connection history cleanup failed");
+        }
     }
 }

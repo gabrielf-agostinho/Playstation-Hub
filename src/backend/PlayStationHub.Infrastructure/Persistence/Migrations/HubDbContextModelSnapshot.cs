@@ -79,12 +79,59 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.ToTable("Consoles", (string)null);
                 });
 
+            modelBuilder.Entity("PlayStationHub.Domain.History.ConnectionEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ConsoleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OccurredAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PreviousState")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reachability")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OccurredAt");
+
+                    b.HasIndex("ConsoleId", "OccurredAt");
+
+                    b.ToTable("ConnectionEvents", (string)null);
+                });
+
             modelBuilder.Entity("PlayStationHub.Domain.Monitoring.MonitoringSettings", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HistoryRetentionDays")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("IntervalSeconds")
@@ -151,6 +198,15 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AdministratorCredentials", (string)null);
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.History.ConnectionEvent", b =>
+                {
+                    b.HasOne("PlayStationHub.Domain.Consoles.GameConsole", null)
+                        .WithMany()
+                        .HasForeignKey("ConsoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
