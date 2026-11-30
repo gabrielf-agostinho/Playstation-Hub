@@ -73,6 +73,27 @@ export interface ConsoleStatus {
   expiresAt: string | null;
 }
 
+export interface ConsolePairing {
+  source: 'chiakiNg';
+  pairedAt: string;
+}
+
+export interface ChiakiHost {
+  nickname: string | null;
+  macAddress: string | null;
+  isPs5: boolean;
+  hasKeys: boolean;
+  canWake: boolean;
+  matchedConsoleId: string | null;
+  matchedConsoleName: string | null;
+}
+
+export interface ChiakiHosts {
+  found: boolean;
+  location: string | null;
+  hosts: ChiakiHost[];
+}
+
 export interface GameConsole {
   id: string;
   name: string;
@@ -80,6 +101,7 @@ export interface GameConsole {
   macAddress: string | null;
   hostId: string | null;
   status: ConsoleStatus;
+  pairing: ConsolePairing | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -124,7 +146,16 @@ export interface MonitoringSettings {
 
 export type MonitoringSettingsUpdate = Pick<MonitoringSettings, 'enabled' | 'intervalSeconds' | 'historyRetentionDays'>;
 
-export type ConnectionEventKind = 'check' | 'stateChanged';
+export type ConnectionEventKind = 'check' | 'stateChanged' | 'wakeRequested' | 'wakeSucceeded' | 'wakeFailed';
+
+export type WakeOutcome = 'succeeded' | 'alreadyOn' | 'timedOut' | 'failed';
+
+export interface WakeResult {
+  outcome: WakeOutcome;
+  message: string;
+  elapsedSeconds: number;
+  console: GameConsole;
+}
 
 export interface ConnectionEvent {
   id: number;

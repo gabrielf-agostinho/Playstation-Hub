@@ -81,7 +81,7 @@ const reachabilityText = { reachable: 'rede acessível', unreachable: 'sem respo
                     @if (entry.detail) { · {{ entry.detail }} }
                   </p>
                 </div>
-                <hub-status-pill [label]="presentState(entry.state).label" [tone]="presentState(entry.state).tone" [dot]="entry.kind === 'stateChanged'" />
+                <hub-status-pill [label]="presentState(entry.state).label" [tone]="presentState(entry.state).tone" [dot]="entry.kind !== 'check'" />
               </li>
             }
           </ol>
@@ -154,8 +154,15 @@ export class ConnectionHistory {
   }
 
   protected describe(entry: ConnectionEvent): string {
-    if (entry.kind === 'check') {
-      return 'Verificação';
+    switch (entry.kind) {
+      case 'check':
+        return 'Verificação';
+      case 'wakeRequested':
+        return 'Pedido para despertar';
+      case 'wakeSucceeded':
+        return 'Console despertado';
+      case 'wakeFailed':
+        return 'Falha ao despertar';
     }
     const from = entry.previousState ? presentState(entry.previousState).label : 'Desconhecido';
     return `${from} → ${presentState(entry.state).label}`;

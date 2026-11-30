@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
-import { GameConsole, SaveConsole } from '../api/api.models';
+import { GameConsole, SaveConsole, WakeResult } from '../api/api.models';
 import { HubApi } from '../api/hub-api';
 import { RealtimeService } from '../realtime/realtime.service';
 
@@ -44,6 +44,24 @@ export class ConsoleStore {
     const checked = await firstValueFrom(this.api.checkConsole(id));
     this.upsert(checked);
     return checked;
+  }
+
+  async importChiakiPairing(id: string, macAddress: string, content: string | null): Promise<GameConsole> {
+    const paired = await firstValueFrom(this.api.importChiakiPairing(id, macAddress, content));
+    this.upsert(paired);
+    return paired;
+  }
+
+  async wake(id: string): Promise<WakeResult> {
+    const result = await firstValueFrom(this.api.wakeConsole(id));
+    this.upsert(result.console);
+    return result;
+  }
+
+  async removePairing(id: string): Promise<GameConsole> {
+    const unpaired = await firstValueFrom(this.api.removePairing(id));
+    this.upsert(unpaired);
+    return unpaired;
   }
 
   async remove(id: string): Promise<void> {

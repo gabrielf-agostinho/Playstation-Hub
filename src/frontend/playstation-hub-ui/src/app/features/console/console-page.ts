@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideLoaderCircle, LucidePencil, LucidePlus, LucideRadar, LucideRefreshCw, LucideTrash2, LucideTriangleAlert, LucideTv } from '@lucide/angular';
+import { LucideLink, LucideLoaderCircle, LucidePower, LucidePencil, LucidePlus, LucideRadar, LucideRefreshCw, LucideTrash2, LucideTriangleAlert, LucideTv } from '@lucide/angular';
 import { GameConsole, SaveConsole } from '../../core/api/api.models';
 import { describeError } from '../../core/api/problem';
 import { ConsoleStore } from '../../core/consoles/console.store';
@@ -7,9 +7,10 @@ import { DiscoveryStore } from '../../core/consoles/discovery.store';
 import { PageHeader } from '../../shared/ui/page-header';
 import { consoleClock } from '../../shared/console/console-clock';
 import { ConsoleStateBadges } from '../../shared/console/console-state-badges';
-import { presentReachability } from '../../core/consoles/console-status';
-import { formatRelative } from '../../shared/time';
+import { effectiveState, presentReachability } from '../../core/consoles/console-status';
+import { formatDateTime, formatRelative } from '../../shared/time';
 import { ConnectionHistory } from './connection-history';
+import { ConsolePairing } from './console-pairing';
 import { ConsoleDiscovery } from './console-discovery';
 import { ConsoleForm } from './console-form';
 
@@ -25,6 +26,9 @@ type Editing = 'new' | string | null;
     ConsoleForm,
     ConsoleDiscovery,
     ConnectionHistory,
+    ConsolePairing,
+    LucideLink,
+    LucidePower,
     LucideTv,
     LucidePlus,
     LucidePencil,
@@ -117,6 +121,35 @@ type Editing = 'new' | string | null;
                 </div>
               </dl>
 
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/[0.02] px-4 py-3 ring-1 ring-line">
+                <p class="flex items-center gap-2 text-sm">
+                  <svg lucideLink [size]="15" [class]="console.pairing ? 'text-success' : 'text-fg-subtle'"></svg>
+                  @if (console.pairing; as pairing) {
+                    <span class="text-fg">Pareado via Chiaki-ng</span>
+                    <span class="text-xs text-fg-subtle">desde {{ dateTime(pairing.pairedAt) }}</span>
+                  } @else {
+                    <span class="text-fg-muted">Não pareado — necessário para despertar o console</span>
+                  }
+                </p>
+                @if (confirmingUnpair() === console.id) {
+                  <span class="flex items-center gap-2">
+                    <span class="text-sm text-fg">Remover o pareamento?</span>
+                    <button type="button" class="btn-secondary text-danger" [disabled]="unpairing()" (click)="unpair(console)">Remover</button>
+                    <button type="button" class="btn-ghost" [disabled]="unpairing()" (click)="confirmingUnpair.set(null)">Cancelar</button>
+                  </span>
+                } @else if (console.pairing) {
+                  <button type="button" class="btn-ghost" (click)="confirmingUnpair.set(console.id)">Remover pareamento</button>
+                } @else if (pairingFor() !== console.id) {
+                  <button type="button" class="btn-secondary" (click)="pairingFor.set(console.id)">Parear</button>
+                }
+              </div>
+
+              @if (pairingFor() === console.id && !console.pairing) {
+                <div class="mt-4">
+                  <hub-console-pairing [console]="console" (closed)="pairingFor.set(null)" />
+                </div>
+              }
+
               <div class="mt-5 flex flex-wrap items-center gap-3">
                 @if (confirmingRemoval() === console.id) {
                   <span class="text-sm text-fg">Remover {{ console.name }} do hub?</span>
@@ -126,6 +159,15 @@ type Editing = 'new' | string | null;
                   </button>
                   <button type="button" class="btn-ghost" [disabled]="removing()" (click)="confirmingRemoval.set(null)">Cancelar</button>
                 } @else {
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    [disabled]="!!wakeBlocker(console) || waking().has(console.id)"
+                    [attr.aria-describedby]="wakeBlocker(console) ? 'wake-hint-' + console.id : null"
+                    (click)="wake(console)"
+                  >
+                    @if (waking().has(console.id)) { <svg lucideLoaderCircle [size]="15" class="animate-spin"></svg>Despertando… } @else { <svg lucidePower [size]="15"></svg>Despertar }
+                  </button>
                   <button type="button" class="btn-secondary" [disabled]="checking().has(console.id)" (click)="check(console)">
                     <svg lucideRefreshCw [size]="15" [class.animate-spin]="checking().has(console.id)"></svg>Verificar agora
                   </button>
@@ -133,8 +175,16 @@ type Editing = 'new' | string | null;
                   <button type="button" class="btn-ghost" (click)="confirmingRemoval.set(console.id)"><svg lucideTrash2 [size]="15"></svg>Remover</button>
                 }
               </div>
+              @if (wakeBlocker(console); as reason) {
+                <p class="mt-3 text-xs text-fg-subtle" [id]="'wake-hint-' + console.id">{{ reason }}</p>
+              }
               @if (console.status.lastCheckedAt) {
-                <p class="mt-3 text-xs text-fg-subtle">Verificado {{ relative(console.status.lastCheckedAt) }}.</p>
+                <p class="mt-1 text-xs text-fg-subtle">Verificado {{ relative(console.status.lastCheckedAt) }}.</p>
+              }
+              @if (wakeResult(); as result) {
+                @if (result.id === console.id) {
+                  <p class="alert mt-4" [class]="result.ok ? 'alert-info' : 'alert-danger'" role="status">{{ result.message }}</p>
+                }
               }
               @if (actionError(); as error) {
                 @if (error.id === console.id) {
@@ -186,6 +236,56 @@ export class ConsolePage {
   protected readonly actionError = signal<{ id: string; message: string } | null>(null);
   protected readonly checking = signal<ReadonlySet<string>>(new Set());
   protected readonly now = consoleClock();
+  protected readonly pairingFor = signal<string | null>(null);
+  protected readonly waking = signal<ReadonlySet<string>>(new Set());
+  protected readonly wakeResult = signal<{ id: string; ok: boolean; message: string } | null>(null);
+
+  /** Why waking is not possible right now, shown next to the disabled button; null when it is. */
+  protected wakeBlocker(console: GameConsole): string | null {
+    if (!console.pairing) {
+      return 'Para despertar o console, pareie-o primeiro.';
+    }
+    if (effectiveState(console.status, this.now()) === 'online') {
+      return 'O console já está ligado.';
+    }
+    return null;
+  }
+
+  protected async wake(console: GameConsole): Promise<void> {
+    this.waking.update((ids) => new Set(ids).add(console.id));
+    this.wakeResult.set(null);
+    try {
+      const result = await this.store.wake(console.id);
+      this.wakeResult.set({ id: console.id, ok: result.outcome === 'succeeded' || result.outcome === 'alreadyOn', message: result.message });
+    } catch (error) {
+      this.wakeResult.set({ id: console.id, ok: false, message: describeError(error, 'Não foi possível despertar o console.') });
+    } finally {
+      this.waking.update((ids) => {
+        const next = new Set(ids);
+        next.delete(console.id);
+        return next;
+      });
+    }
+  }
+  protected readonly confirmingUnpair = signal<string | null>(null);
+  protected readonly unpairing = signal(false);
+
+  protected dateTime(iso: string): string {
+    return formatDateTime(iso);
+  }
+
+  protected async unpair(console: GameConsole): Promise<void> {
+    this.unpairing.set(true);
+    this.actionError.set(null);
+    try {
+      await this.store.removePairing(console.id);
+      this.confirmingUnpair.set(null);
+    } catch (error) {
+      this.actionError.set({ id: console.id, message: describeError(error, 'Não foi possível remover o pareamento.') });
+    } finally {
+      this.unpairing.set(false);
+    }
+  }
 
   protected reachability(console: GameConsole): string {
     return presentReachability(console.status, this.now());

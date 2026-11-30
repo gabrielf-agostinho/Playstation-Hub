@@ -2,6 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  ChiakiHosts,
+  WakeResult,
   ConnectionHistoryPage,
   ConnectionHistoryQuery,
   DiscoverySnapshot,
@@ -89,6 +91,23 @@ export class HubApi {
       }
     }
     return this.http.get<ConnectionHistoryPage>('/api/consoles/history', { params });
+  }
+
+  /** Without content, the hub reads Chiaki-ng's settings on its own computer. */
+  listChiakiHosts(content: string | null): Observable<ChiakiHosts> {
+    return this.http.post<ChiakiHosts>('/api/consoles/pairing/chiaki/hosts', { content });
+  }
+
+  importChiakiPairing(consoleId: string, macAddress: string, content: string | null): Observable<GameConsole> {
+    return this.http.post<GameConsole>(`/api/consoles/${consoleId}/pairing/chiaki`, { macAddress, content });
+  }
+
+  wakeConsole(consoleId: string): Observable<WakeResult> {
+    return this.http.post<WakeResult>(`/api/consoles/${consoleId}/wake`, {});
+  }
+
+  removePairing(consoleId: string): Observable<GameConsole> {
+    return this.http.delete<GameConsole>(`/api/consoles/${consoleId}/pairing`);
   }
 
   getMonitoringSettings(): Observable<MonitoringSettings> {

@@ -39,6 +39,7 @@ const registered = (overrides: Partial<GameConsole>): GameConsole => ({
     stateChangedAt: null,
     expiresAt: null,
   },
+  pairing: null,
   createdAt: '',
   updatedAt: '',
   ...overrides,
