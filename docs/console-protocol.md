@@ -182,5 +182,9 @@ investigação #10.
   aguarda 1 s e verifica o estado, repetindo até o console responder `200` com o `host-id` esperado ou
   até 25 s (os mesmos tempos do Chiaki-ng). Resultado: despertado, já ligado, tempo esgotado ou falha;
   pedido e resultado ficam no histórico. Um segundo pedido simultâneo para o mesmo console recebe `409`.
+- **Atividade (#9):** quando o console responde `200` com `running-app-name`/`running-app-titleid`,
+  o título fica registrado como em execução; ao deixar de ser informado, ele permanece como "última
+  atividade" com o horário em que foi visto. No dashboard essa informação é marcada como *estimada*,
+  porque o hub só vê o título nos momentos em que verifica.
 - **Monitoramento periódico:** intervalo configurável (15 s a 1 h, padrão 30 s); só roda enquanto há
   algum cliente conectado ao canal em tempo real. Sem clientes, nada é verificado e o estado expira.
