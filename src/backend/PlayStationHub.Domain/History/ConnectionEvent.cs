@@ -9,6 +9,15 @@ public enum ConnectionEventKind
 
     /// <summary>The state or network reachability of the console changed.</summary>
     StateChanged = 1,
+
+    /// <summary>The user asked the hub to wake the console.</summary>
+    WakeRequested = 2,
+
+    /// <summary>The console was confirmed awake after a wake request.</summary>
+    WakeSucceeded = 3,
+
+    /// <summary>A wake request ended without confirmation (timeout or error).</summary>
+    WakeFailed = 4,
 }
 
 /// <summary>One entry of a console's connection history.</summary>
@@ -45,6 +54,24 @@ public sealed class ConnectionEvent
         Reachability = console.Reachability,
         Detail = console.IdentityMismatch ? "Outro console respondeu neste endereço." : null,
     };
+
+    public static ConnectionEvent ForWake(GameConsole console, ConnectionEventKind kind, string? detail, DateTimeOffset at)
+    {
+        if (kind is not (ConnectionEventKind.WakeRequested or ConnectionEventKind.WakeSucceeded or ConnectionEventKind.WakeFailed))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a wake event.");
+        }
+
+        return new ConnectionEvent
+        {
+            ConsoleId = console.Id,
+            OccurredAt = at,
+            Kind = kind,
+            State = console.LastKnownState,
+            Reachability = console.Reachability,
+            Detail = detail is { Length: > DetailMaxLength } ? detail[..DetailMaxLength] : detail,
+        };
+    }
 
     public static ConnectionEvent ForStateChange(GameConsole console, ConsoleState previousState, DateTimeOffset at) => new()
     {

@@ -52,6 +52,7 @@ public sealed class HubTestHost : IAsyncDisposable
             builder.Services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
             // Tests never touch the real network; individual tests replace the probe to script answers.
             builder.Services.AddSingleton<IConsoleProbe>(new FakeConsoleProbe());
+            builder.Services.AddSingleton<IConsoleWaker>(new FakeConsoleWaker());
             services?.Invoke(builder.Services);
         });
 

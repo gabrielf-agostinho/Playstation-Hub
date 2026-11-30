@@ -2,6 +2,7 @@ using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.History;
 using PlayStationHub.Application.Monitoring;
+using PlayStationHub.Application.Wake;
 using PlayStationHub.Domain.History;
 
 namespace PlayStationHub.Api.Endpoints;
@@ -37,8 +38,10 @@ internal static class ConsoleEndpoints
             ConnectionHistoryService history,
             CancellationToken cancellationToken) =>
         {
-            // Periodic checks dominate the history; by default only transitions are listed.
-            IReadOnlyCollection<ConnectionEventKind> kinds = includeChecks == true ? [] : [ConnectionEventKind.StateChanged];
+            // Periodic checks dominate the history; by default only transitions and actions are listed.
+            IReadOnlyCollection<ConnectionEventKind> kinds = includeChecks == true
+                ? []
+                : [ConnectionEventKind.StateChanged, ConnectionEventKind.WakeRequested, ConnectionEventKind.WakeSucceeded, ConnectionEventKind.WakeFailed];
             return history.ListAsync(new ConnectionHistoryQuery(consoleId, from, to, kinds, page ?? 1, pageSize ?? 25), cancellationToken);
         });
 
@@ -62,6 +65,20 @@ internal static class ConsoleEndpoints
             await monitor.CheckAsync(id, cancellationToken).ConfigureAwait(false) is { } console
                 ? TypedResults.Ok(console)
                 : TypedResults.NotFound());
+
+        group.MapPost("/{id:guid}/wake", async Task<IResult> (Guid id, WakeService wake, CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                return await wake.WakeAsync(id, cancellationToken).ConfigureAwait(false) is { } result
+                    ? TypedResults.Ok(result)
+                    : TypedResults.NotFound();
+            }
+            catch (WakeInProgressException exception)
+            {
+                return TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status409Conflict);
+            }
+        });
 
         group.MapDelete("/{id:guid}", async Task<IResult> (Guid id, ConsoleService service, CancellationToken cancellationToken) =>
             await service.RemoveAsync(id, cancellationToken).ConfigureAwait(false)

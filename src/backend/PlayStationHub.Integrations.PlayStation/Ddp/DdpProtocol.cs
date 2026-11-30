@@ -20,6 +20,19 @@ internal static class DdpProtocol
     public static byte[] SearchRequest { get; } = Encoding.ASCII.GetBytes(
         $"SRCH * HTTP/1.1\ndevice-discovery-protocol-version:{Ps5ProtocolVersion}\n");
 
+    /// <summary>
+    /// The wake-up request. Like Chiaki-ng, the credential is written in decimal and the datagram carries
+    /// the C string's terminating NUL.
+    /// </summary>
+    public static byte[] WakeRequest(ulong credential) => Encoding.ASCII.GetBytes(
+        "WAKEUP * HTTP/1.1\n" +
+        "client-type:vr\n" +
+        "auth-type:R\n" +
+        "model:w\n" +
+        "app-type:r\n" +
+        $"user-credential:{credential.ToString(CultureInfo.InvariantCulture)}\n" +
+        $"device-discovery-protocol-version:{Ps5ProtocolVersion}\n\0");
+
     /// <summary>Parses a discovery response, or returns null when the datagram is not one.</summary>
     public static DiscoveredConsole? ParseResponse(ReadOnlySpan<byte> datagram, IPAddress sender)
     {

@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddSingleton<IConsoleNetwork, UdpConsoleNetwork>();
         services.AddSingleton<IConsoleDiscoveryClient, DdpDiscoveryClient>();
         services.AddSingleton<IConsoleProbe, DdpConsoleProbe>();
+        services.AddSingleton<IConsoleWaker, DdpConsoleWaker>();
         return services;
     }
 }

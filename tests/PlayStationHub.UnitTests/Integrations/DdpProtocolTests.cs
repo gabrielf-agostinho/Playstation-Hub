@@ -25,6 +25,16 @@ public sealed class DdpProtocolTests
     }
 
     [Fact]
+    public void Wake_request_carries_the_decimal_credential_and_a_terminating_nul()
+    {
+        var text = Encoding.ASCII.GetString(DdpProtocol.WakeRequest(0xA1B2C3D4));
+
+        Assert.Equal(
+            "WAKEUP * HTTP/1.1\nclient-type:vr\nauth-type:R\nmodel:w\napp-type:r\nuser-credential:2712847316\ndevice-discovery-protocol-version:00030010\n\0",
+            text);
+    }
+
+    [Fact]
     public void Awake_response_is_parsed()
     {
         var console = DdpProtocol.ParseResponse(Encoding.ASCII.GetBytes(AwakeResponse), Sender);
