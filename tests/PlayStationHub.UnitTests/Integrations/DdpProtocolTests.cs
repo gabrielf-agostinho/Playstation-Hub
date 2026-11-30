@@ -81,5 +81,5 @@ public sealed class DdpProtocolTests
     [InlineData("172.17.0.1", 16, "172.17.255.255")]
     [InlineData("192.168.1.130", 25, "192.168.1.255")]
     public void Broadcast_address_is_computed_from_the_prefix(string address, int prefix, string expected) =>
-        Assert.Equal(IPAddress.Parse(expected), UdpDdpSocketFactory.Broadcast(IPAddress.Parse(address), prefix));
+        Assert.Equal(IPAddress.Parse(expected), UdpConsoleNetwork.Broadcast(IPAddress.Parse(address), prefix));
 }

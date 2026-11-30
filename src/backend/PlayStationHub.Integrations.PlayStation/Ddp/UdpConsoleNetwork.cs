@@ -1,11 +1,12 @@
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using Microsoft.Extensions.Logging;
 using PlayStationHub.Application.Consoles.Discovery;
 
 namespace PlayStationHub.Integrations.PlayStation.Ddp;
 
-internal sealed class UdpDdpSocketFactory : IDdpSocketFactory
+internal sealed class UdpConsoleNetwork(ILogger<UdpConsoleNetwork> logger) : IConsoleNetwork
 {
     public IDdpSocket Open()
     {
@@ -17,6 +18,22 @@ internal sealed class UdpDdpSocketFactory : IDdpSocketFactory
         catch (SocketException exception)
         {
             throw new ConsoleNetworkException("Não foi possível abrir um socket UDP para falar com o console.", exception);
+        }
+    }
+
+    public async Task<bool?> PingAsync(IPAddress address, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        using var ping = new Ping();
+        try
+        {
+            var reply = await ping.SendPingAsync(address, timeout, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return reply.Status == IPStatus.Success;
+        }
+        catch (PingException exception)
+        {
+            // ICMP may be forbidden for unprivileged processes; then reachability is simply not known.
+            logger.LogDebug(exception, "Ping to {Address} is not available", address);
+            return null;
         }
     }
 

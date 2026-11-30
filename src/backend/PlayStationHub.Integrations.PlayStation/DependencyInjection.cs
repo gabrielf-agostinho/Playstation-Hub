@@ -8,8 +8,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddPlayStationIntegration(this IServiceCollection services)
     {
-        services.AddSingleton<IDdpSocketFactory, UdpDdpSocketFactory>();
+        services.AddSingleton<IConsoleNetwork, UdpConsoleNetwork>();
         services.AddSingleton<IConsoleDiscoveryClient, DdpDiscoveryClient>();
+        services.AddSingleton<IConsoleProbe, DdpConsoleProbe>();
         return services;
     }
 }

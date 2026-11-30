@@ -55,11 +55,13 @@ public sealed class DdpDiscoveryClientTests
     private static DdpDiscoveryClient CreateClient(FakeSocket socket) =>
         new(new FakeFactory(socket), NullLogger<DdpDiscoveryClient>.Instance);
 
-    private sealed class FakeFactory(FakeSocket socket) : IDdpSocketFactory
+    private sealed class FakeFactory(FakeSocket socket) : IConsoleNetwork
     {
         public IDdpSocket Open() => socket;
 
         public IReadOnlyList<IPAddress> BroadcastAddresses() => [Lan];
+
+        public Task<bool?> PingAsync(IPAddress address, TimeSpan timeout, CancellationToken cancellationToken) => Task.FromResult<bool?>(null);
     }
 
     private sealed class FakeSocket : IDdpSocket

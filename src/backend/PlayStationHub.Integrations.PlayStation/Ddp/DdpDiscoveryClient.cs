@@ -6,7 +6,7 @@ using PlayStationHub.Application.Consoles.Discovery;
 
 namespace PlayStationHub.Integrations.PlayStation.Ddp;
 
-internal sealed class DdpDiscoveryClient(IDdpSocketFactory sockets, ILogger<DdpDiscoveryClient> logger) : IConsoleDiscoveryClient
+internal sealed class DdpDiscoveryClient(IConsoleNetwork network, ILogger<DdpDiscoveryClient> logger) : IConsoleDiscoveryClient
 {
     /// <summary>UDP may drop packets, so the search is repeated a few times during the scan.</summary>
     internal const int Attempts = 3;
@@ -15,13 +15,13 @@ internal sealed class DdpDiscoveryClient(IDdpSocketFactory sockets, ILogger<DdpD
     {
         ArgumentNullException.ThrowIfNull(onFound);
 
-        var targets = sockets.BroadcastAddresses()
+        var targets = network.BroadcastAddresses()
             .Append(IPAddress.Broadcast)
             .Distinct()
             .Select(address => new IPEndPoint(address, DdpProtocol.Ps5Port))
             .ToList();
 
-        using var socket = sockets.Open();
+        using var socket = network.Open();
         using var window = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         window.CancelAfter(duration);
 
