@@ -131,6 +131,21 @@ public sealed class ConsoleStatusTests
         Assert.Equal(Now.AddMinutes(1), console.StateChangedAt);
     }
 
+    [Fact]
+    public void Running_title_is_current_only_while_online_and_kept_as_last_activity()
+    {
+        var console = Console();
+
+        console.RecordCheck(new ConsoleCheck(Now, ConsolePowerState.On, HostId, null, "Astro Bot", "PPSA01234_00"));
+        Assert.Equal("Astro Bot", console.RunningAppName);
+        Assert.Equal("PPSA01234_00", console.RunningAppTitleId);
+
+        console.RecordCheck(new ConsoleCheck(Now.AddMinutes(30), ConsolePowerState.Standby, HostId, null, "Astro Bot", null));
+        Assert.Null(console.RunningAppName);
+        Assert.Equal("Astro Bot", console.LastActivityName);
+        Assert.Equal(Now, console.LastActivityAt);
+    }
+
     [Theory]
     [InlineData(14)]
     [InlineData(3601)]

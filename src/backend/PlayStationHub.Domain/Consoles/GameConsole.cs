@@ -42,6 +42,19 @@ public sealed class GameConsole
 
     public DateTimeOffset? StateChangedAt { get; private set; }
 
+    public const int AppNameMaxLength = 120;
+    public const int TitleIdMaxLength = 16;
+
+    /// <summary>Title running at the last check; null when none was reported or the console was not on.</summary>
+    public string? RunningAppName { get; private set; }
+
+    public string? RunningAppTitleId { get; private set; }
+
+    /// <summary>Last title seen running, kept after the console stops reporting it.</summary>
+    public string? LastActivityName { get; private set; }
+
+    public DateTimeOffset? LastActivityAt { get; private set; }
+
     /// <summary>Remote Play registration, required to wake the console.</summary>
     public ConsolePairing? Pairing { get; private set; }
 
@@ -75,6 +88,8 @@ public sealed class GameConsole
             Reachability = NetworkReachability.Unknown;
             LastKnownState = ConsoleState.Unknown;
             IdentityMismatch = false;
+            RunningAppName = null;
+            RunningAppTitleId = null;
         }
 
         IpAddress = ip;
@@ -113,6 +128,15 @@ public sealed class GameConsole
             LastSeenAt = check.CheckedAt;
         }
 
+        var running = LastKnownState == ConsoleState.Online ? Truncate(check.RunningAppName, AppNameMaxLength) : null;
+        RunningAppName = running;
+        RunningAppTitleId = running is null ? null : Truncate(check.RunningAppTitleId, TitleIdMaxLength);
+        if (running is not null)
+        {
+            LastActivityName = running;
+            LastActivityAt = check.CheckedAt;
+        }
+
         LastCheckedAt = check.CheckedAt;
         var changed = LastKnownState != previousState || Reachability != previousReachability;
         if (changed)
@@ -145,6 +169,9 @@ public sealed class GameConsole
 
         return now - checkedAt > freshnessWindow ? ConsoleState.Stale : LastKnownState;
     }
+
+    private static string? Truncate(string? value, int maxLength) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Length > maxLength ? value[..maxLength] : value;
 
     private static string NormalizeName(string name)
     {

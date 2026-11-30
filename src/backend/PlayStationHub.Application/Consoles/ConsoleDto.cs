@@ -37,7 +37,10 @@ public sealed record ConsoleStatusDto(
     DateTimeOffset? LastCheckedAt,
     DateTimeOffset? LastSeenAt,
     DateTimeOffset? StateChangedAt,
-    DateTimeOffset? ExpiresAt)
+    DateTimeOffset? ExpiresAt,
+    string? RunningAppName,
+    string? LastActivityName,
+    DateTimeOffset? LastActivityAt)
 {
     public static ConsoleStatusDto From(GameConsole console, DateTimeOffset now, TimeSpan freshnessWindow) => new(
         console.StateAt(now, freshnessWindow),
@@ -47,7 +50,10 @@ public sealed record ConsoleStatusDto(
         console.LastCheckedAt,
         console.LastSeenAt,
         console.StateChangedAt,
-        console.LastCheckedAt + freshnessWindow);
+        console.LastCheckedAt + freshnessWindow,
+        console.RunningAppName,
+        console.LastActivityName,
+        console.LastActivityAt);
 }
 
 /// <summary>Only whether and how the console is paired; the keys never leave the backend.</summary>

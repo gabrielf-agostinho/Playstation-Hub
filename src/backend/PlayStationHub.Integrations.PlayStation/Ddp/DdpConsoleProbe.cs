@@ -25,7 +25,7 @@ internal sealed class DdpConsoleProbe(IConsoleNetwork network) : IConsoleProbe
             {
                 if (await AskAsync(socket, target, cancellationToken).ConfigureAwait(false) is { } answer)
                 {
-                    return new ProbeResult(answer.PowerState, answer.HostId, AnsweredPing: null);
+                    return new ProbeResult(answer.PowerState, answer.HostId, AnsweredPing: null, answer.RunningAppName, answer.RunningAppTitleId);
                 }
             }
         }

@@ -43,7 +43,7 @@ public sealed class ConsoleMonitorService(
         var result = await probe.ProbeAsync(console.IpAddress, cancellationToken).ConfigureAwait(false);
         var now = timeProvider.GetUtcNow();
         var previousState = console.LastKnownState;
-        var changed = console.RecordCheck(new ConsoleCheck(now, result.PowerState, result.HostId, result.AnsweredPing));
+        var changed = console.RecordCheck(new ConsoleCheck(now, result.PowerState, result.HostId, result.AnsweredPing, result.RunningAppName, result.RunningAppTitleId));
         history.Add(ConnectionEvent.ForCheck(console, now));
         if (changed)
         {

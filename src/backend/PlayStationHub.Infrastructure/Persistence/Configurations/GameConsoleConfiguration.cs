@@ -17,6 +17,9 @@ internal sealed class GameConsoleConfiguration : IEntityTypeConfiguration<GameCo
         builder.Property(c => c.HostId).HasMaxLength(ConsoleIdentifiers.HostIdLength);
         builder.Property(c => c.Reachability).HasConversion<string>().HasMaxLength(16);
         builder.Property(c => c.LastKnownState).HasConversion<string>().HasMaxLength(16);
+        builder.Property(c => c.RunningAppName).HasMaxLength(GameConsole.AppNameMaxLength);
+        builder.Property(c => c.RunningAppTitleId).HasMaxLength(GameConsole.TitleIdMaxLength);
+        builder.Property(c => c.LastActivityName).HasMaxLength(GameConsole.AppNameMaxLength);
         builder.Property(c => c.CreatedAt).IsRequired();
         builder.Property(c => c.UpdatedAt).IsRequired();
 

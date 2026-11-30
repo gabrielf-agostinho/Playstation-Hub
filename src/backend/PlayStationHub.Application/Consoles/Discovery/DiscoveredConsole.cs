@@ -9,4 +9,6 @@ public sealed record DiscoveredConsole(
     string? HostName,
     string? HostType,
     ConsolePowerState PowerState,
-    string? SystemVersion);
+    string? SystemVersion,
+    string? RunningAppName = null,
+    string? RunningAppTitleId = null);

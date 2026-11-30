@@ -59,6 +59,21 @@ public sealed class MonitoringTests
     }
 
     [Fact]
+    public async Task Running_title_is_reported_as_activity()
+    {
+        var probe = new FakeConsoleProbe(new ProbeResult(ConsolePowerState.On, "1A2B3C4D5E6F", null, "Astro Bot", "PPSA01234_00"));
+        await using var host = await HubTestHost.StartAsync(services: s => s.AddSingleton<IConsoleProbe>(probe));
+        using var client = await SignedInClientAsync(host);
+        var id = (await RegisterAsync(client)).GetProperty("id").GetGuid();
+
+        var status = await CheckAsync(client, id);
+
+        Assert.Equal("Astro Bot", status.GetProperty("runningAppName").GetString());
+        Assert.Equal("Astro Bot", status.GetProperty("lastActivityName").GetString());
+        Assert.NotEqual(JsonValueKind.Null, status.GetProperty("lastActivityAt").ValueKind);
+    }
+
+    [Fact]
     public async Task Checking_an_unknown_console_returns_not_found()
     {
         await using var host = await HubTestHost.StartAsync();

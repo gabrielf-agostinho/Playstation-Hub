@@ -37,6 +37,13 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTimeOffset?>("LastActivityAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastActivityName")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset?>("LastCheckedAt")
                         .HasColumnType("TEXT");
 
@@ -59,6 +66,14 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Reachability")
                         .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RunningAppName")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RunningAppTitleId")
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");
 

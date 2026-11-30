@@ -49,6 +49,18 @@ public sealed class DdpProtocolTests
     }
 
     [Fact]
+    public void Running_title_is_read_when_present()
+    {
+        var response = AwakeResponse + "running-app-titleid:PPSA01234_00\nrunning-app-name:Astro Bot\n";
+
+        var console = DdpProtocol.ParseResponse(Encoding.ASCII.GetBytes(response), Sender);
+
+        Assert.Equal("Astro Bot", console!.RunningAppName);
+        Assert.Equal("PPSA01234_00", console.RunningAppTitleId);
+        Assert.Null(DdpProtocol.ParseResponse(Encoding.ASCII.GetBytes(AwakeResponse), Sender)!.RunningAppName);
+    }
+
+    [Fact]
     public void Standby_response_is_parsed_and_missing_fields_stay_null()
     {
         var console = DdpProtocol.ParseResponse(Encoding.ASCII.GetBytes(StandbyResponse.Replace("\n", "\r\n", StringComparison.Ordinal)), Sender);

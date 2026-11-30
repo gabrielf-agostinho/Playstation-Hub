@@ -81,7 +81,9 @@ internal static class DdpProtocol
             NonEmpty(fields.GetValueOrDefault("host-name")),
             NonEmpty(fields.GetValueOrDefault("host-type")),
             powerState,
-            NonEmpty(fields.GetValueOrDefault("system-version")));
+            NonEmpty(fields.GetValueOrDefault("system-version")),
+            NonEmpty(fields.GetValueOrDefault("running-app-name")),
+            NonEmpty(fields.GetValueOrDefault("running-app-titleid")));
     }
 
     private static string? NonEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
