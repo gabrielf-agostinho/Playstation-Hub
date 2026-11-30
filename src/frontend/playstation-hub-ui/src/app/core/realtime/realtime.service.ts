@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy, signal } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import { Subject } from 'rxjs';
-import { GameConsole, HostSettings, Preferences } from '../api/api.models';
+import { DiscoverySnapshot, GameConsole, HostSettings, Preferences } from '../api/api.models';
 
 export type RealtimeState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'server-stopped';
 
@@ -29,6 +29,7 @@ export class RealtimeService implements OnDestroy {
   readonly hostSettingsChanged = new Subject<HostSettings>();
   readonly consoleSaved = new Subject<GameConsole>();
   readonly consoleRemoved = new Subject<string>();
+  readonly discoveryChanged = new Subject<DiscoverySnapshot>();
   /** Emits after every (re)connection so consumers can refetch state they may have missed. */
   readonly connected = new Subject<void>();
 
@@ -68,6 +69,7 @@ export class RealtimeService implements OnDestroy {
     connection.on('ConsoleAdded', (console: GameConsole) => this.consoleSaved.next(console));
     connection.on('ConsoleUpdated', (console: GameConsole) => this.consoleSaved.next(console));
     connection.on('ConsoleRemoved', (id: string) => this.consoleRemoved.next(id));
+    connection.on('DiscoveryChanged', (snapshot: DiscoverySnapshot) => this.discoveryChanged.next(snapshot));
     connection.on('ConnectedClientsChanged', (count: number) => this.clients.set(count));
     connection.on('ServerStopping', () => this.connectionState.set('server-stopped'));
 

@@ -86,6 +86,8 @@ export class ConsoleForm {
 
   /** The console being edited; absent when registering a new one. */
   readonly console = input<GameConsole | null>(null);
+  /** Values to start a new registration from, such as a discovery result. */
+  readonly draft = input<SaveConsole | null>(null);
   readonly saved = output<GameConsole>();
   readonly cancelled = output<void>();
 
@@ -102,7 +104,7 @@ export class ConsoleForm {
 
   constructor() {
     effect(() => {
-      const console = this.console();
+      const console = this.console() ?? this.draft();
       this.form.reset({
         name: console?.name ?? '',
         ipAddress: console?.ipAddress ?? '',

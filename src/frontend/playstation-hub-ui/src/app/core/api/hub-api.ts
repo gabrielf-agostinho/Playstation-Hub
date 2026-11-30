@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  DiscoverySnapshot,
   GameConsole,
   HostSettings,
   HostSettingsUpdate,
@@ -70,5 +71,17 @@ export class HubApi {
 
   deleteConsole(id: string): Observable<void> {
     return this.http.delete<void>(`/api/consoles/${id}`);
+  }
+
+  getDiscovery(): Observable<DiscoverySnapshot> {
+    return this.http.get<DiscoverySnapshot>('/api/consoles/discovery');
+  }
+
+  startDiscovery(): Observable<DiscoverySnapshot> {
+    return this.http.post<DiscoverySnapshot>('/api/consoles/discovery', {});
+  }
+
+  cancelDiscovery(): Observable<void> {
+    return this.http.delete<void>('/api/consoles/discovery');
   }
 }

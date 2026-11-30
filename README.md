@@ -10,8 +10,9 @@ compartilham a mesma aplicação Angular:
 - **Web**: o backend serve a interface e pode ser acessado por outros dispositivos da rede local.
 
 > **Estado atual: fase 2 (gerenciamento do console) em andamento.** A fundação (backend, persistência,
-> autenticação, tempo real, layout, configurações e shell desktop) está pronta, e o cadastro manual de
-> consoles já funciona. Descoberta, conectividade, monitoramento e wake ainda não foram implementados.
+> autenticação, tempo real, layout, configurações e shell desktop) está pronta, e o cadastro de consoles
+> (manual ou pela descoberta na rede local) já funciona. Conectividade, monitoramento e wake ainda não
+> foram implementados.
 > Os módulos Games, Remote Play, Achievements, Automation e AI Assistant ainda **não** existem no
 > backend; a interface os identifica como "planejados" e não exibe dados sobre eles.
 

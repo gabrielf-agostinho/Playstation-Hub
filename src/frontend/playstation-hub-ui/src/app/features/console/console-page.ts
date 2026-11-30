@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { LucideLoaderCircle, LucidePencil, LucidePlus, LucideTrash2, LucideTv } from '@lucide/angular';
-import { GameConsole } from '../../core/api/api.models';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { LucideLoaderCircle, LucidePencil, LucidePlus, LucideRadar, LucideTrash2, LucideTv } from '@lucide/angular';
+import { GameConsole, SaveConsole } from '../../core/api/api.models';
 import { describeError } from '../../core/api/problem';
 import { ConsoleStore } from '../../core/consoles/console.store';
+import { DiscoveryStore } from '../../core/consoles/discovery.store';
 import { FreshnessBadge } from '../../shared/ui/freshness-badge';
 import { PageHeader } from '../../shared/ui/page-header';
 import { StatusPill } from '../../shared/ui/status-pill';
+import { ConsoleDiscovery } from './console-discovery';
 import { ConsoleForm } from './console-form';
 
 /** `'new'` while registering, a console id while editing it. */
@@ -14,16 +16,27 @@ type Editing = 'new' | string | null;
 @Component({
   selector: 'hub-console-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, StatusPill, FreshnessBadge, ConsoleForm, LucideTv, LucidePlus, LucidePencil, LucideTrash2, LucideLoaderCircle],
+  imports: [PageHeader, StatusPill, FreshnessBadge, ConsoleForm, ConsoleDiscovery, LucideTv, LucidePlus, LucidePencil, LucideTrash2, LucideLoaderCircle, LucideRadar],
   template: `
     <div class="space-y-6 fade-up">
       <hub-page-header title="Console" description="Consoles PlayStation 5 que o hub conhece na rede local.">
-        @if (editing() !== 'new' && store.loaded()) {
-          <button type="button" class="btn-primary" (click)="editing.set('new')">
-            <svg lucidePlus [size]="16"></svg>Cadastrar console
-          </button>
+        @if (store.loaded()) {
+          @if (!discoveryVisible()) {
+            <button type="button" class="btn-secondary" (click)="discoveryOpen.set(true)">
+              <svg lucideRadar [size]="16"></svg>Procurar na rede
+            </button>
+          }
+          @if (editing() !== 'new') {
+            <button type="button" class="btn-primary" (click)="startRegistration(null)">
+              <svg lucidePlus [size]="16"></svg>Cadastrar console
+            </button>
+          }
         }
       </hub-page-header>
+
+      @if (discoveryVisible()) {
+        <hub-console-discovery [autoStart]="discoveryOpen()" (register)="startRegistration($event)" (closed)="discoveryOpen.set(false)" />
+      }
 
       @if (loadError(); as message) {
         <div class="alert alert-danger" role="alert">
@@ -35,7 +48,7 @@ type Editing = 'new' | string | null;
       @if (editing() === 'new') {
         <section class="panel p-6" aria-labelledby="new-console-title">
           <h2 id="new-console-title" class="mb-6 panel-title">Cadastrar console</h2>
-          <hub-console-form (saved)="editing.set(null)" (cancelled)="editing.set(null)" />
+          <hub-console-form [draft]="draft()" (saved)="editing.set(null)" (cancelled)="editing.set(null)" />
         </section>
       }
 
@@ -101,9 +114,9 @@ type Editing = 'new' | string | null;
               </div>
               <h2 class="mt-5 text-lg font-semibold text-fg">Nenhum console cadastrado</h2>
               <p class="mt-2 max-w-md text-sm text-fg-muted">
-                Cadastre o PS5 informando o endereço IP dele na rede local.
+                Procure o PS5 na rede local ou cadastre-o informando o endereço IP.
               </p>
-              <button type="button" class="btn-primary mt-6" (click)="editing.set('new')">
+              <button type="button" class="btn-primary mt-6" (click)="startRegistration(null)">
                 <svg lucidePlus [size]="16"></svg>Cadastrar console
               </button>
             </section>
@@ -123,6 +136,12 @@ type Editing = 'new' | string | null;
 })
 export class ConsolePage {
   protected readonly store = inject(ConsoleStore);
+  private readonly discovery = inject(DiscoveryStore);
+
+  /** Opened by this user; a scan started on another device also shows the panel while it runs. */
+  protected readonly discoveryOpen = signal(false);
+  protected readonly discoveryVisible = computed(() => this.discoveryOpen() || this.discovery.running());
+  protected readonly draft = signal<SaveConsole | null>(null);
 
   protected readonly editing = signal<Editing>(null);
   protected readonly confirmingRemoval = signal<string | null>(null);
@@ -136,11 +155,17 @@ export class ConsolePage {
 
   protected async load(): Promise<void> {
     this.loadError.set(null);
+    void this.discovery.load().catch(() => undefined);
     try {
       await this.store.load();
     } catch (error) {
       this.loadError.set(describeError(error, 'Não foi possível carregar os consoles.'));
     }
+  }
+
+  protected startRegistration(draft: SaveConsole | null): void {
+    this.draft.set(draft);
+    this.editing.set('new');
   }
 
   protected startEditing(console: GameConsole): void {

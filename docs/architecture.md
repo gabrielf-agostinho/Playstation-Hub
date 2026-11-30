@@ -62,6 +62,7 @@ Hub único em `/hubs/events` (requer sessão). Mensagens servidor → cliente:
 | `HostSettingsChanged` | configurações de rede salvas |
 | `ConsoleAdded` / `ConsoleUpdated` | console cadastrado ou editado (envia o console) |
 | `ConsoleRemoved` | console removido (envia o id) |
+| `DiscoveryChanged` | a busca de consoles na rede começou, encontrou um console ou terminou (envia o estado completo da busca) |
 | `ConnectedClientsChanged` | um cliente conecta ou desconecta |
 | `ServerStopping` | o backend está encerrando |
 

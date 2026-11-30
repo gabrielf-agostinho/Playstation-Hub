@@ -74,6 +74,27 @@ export interface SaveConsole {
   hostId: string | null;
 }
 
+export type ConsolePowerState = 'on' | 'standby';
+export type DiscoveryStatus = 'idle' | 'running' | 'completed' | 'cancelled' | 'failed';
+
+export interface DiscoveredConsole {
+  ipAddress: string;
+  hostId: string | null;
+  hostName: string | null;
+  hostType: string | null;
+  powerState: ConsolePowerState;
+  systemVersion: string | null;
+}
+
+export interface DiscoverySnapshot {
+  status: DiscoveryStatus;
+  startedAt: string | null;
+  finishedAt: string | null;
+  durationSeconds: number;
+  consoles: DiscoveredConsole[];
+  error: string | null;
+}
+
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {
   title?: string;
