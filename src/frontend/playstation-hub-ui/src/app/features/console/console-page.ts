@@ -7,7 +7,7 @@ import { DiscoveryStore } from '../../core/consoles/discovery.store';
 import { PageHeader } from '../../shared/ui/page-header';
 import { consoleClock } from '../../shared/console/console-clock';
 import { ConsoleStateBadges } from '../../shared/console/console-state-badges';
-import { effectiveState, presentReachability } from '../../core/consoles/console-status';
+import { presentReachability, wakeBlocker } from '../../core/consoles/console-status';
 import { formatDateTime, formatRelative } from '../../shared/time';
 import { ConnectionHistory } from './connection-history';
 import { ConsolePairing } from './console-pairing';
@@ -240,15 +240,8 @@ export class ConsolePage {
   protected readonly waking = signal<ReadonlySet<string>>(new Set());
   protected readonly wakeResult = signal<{ id: string; ok: boolean; message: string } | null>(null);
 
-  /** Why waking is not possible right now, shown next to the disabled button; null when it is. */
   protected wakeBlocker(console: GameConsole): string | null {
-    if (!console.pairing) {
-      return 'Para despertar o console, pareie-o primeiro.';
-    }
-    if (effectiveState(console.status, this.now()) === 'online') {
-      return 'O console já está ligado.';
-    }
-    return null;
+    return wakeBlocker(console, this.now());
   }
 
   protected async wake(console: GameConsole): Promise<void> {

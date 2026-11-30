@@ -16,8 +16,12 @@ export function formatDuration(milliseconds: number): string {
   return totalMinutes === 0 ? 'menos de 1 min' : `${minutes} min`;
 }
 
+/**
+ * Describes a past instant relative to now. Instants slightly in the future (server clock ahead, or a
+ * "now" signal that ticks every few seconds) are shown as "agora" rather than "em 1 segundo".
+ */
 export function formatRelative(iso: string, now: number): string {
-  const seconds = Math.round((new Date(iso).getTime() - now) / 1_000);
+  const seconds = Math.min(0, Math.round((new Date(iso).getTime() - now) / 1_000));
   if (Math.abs(seconds) < 60) {
     return relativeFormatter.format(seconds, 'second');
   }

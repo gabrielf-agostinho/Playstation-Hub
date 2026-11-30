@@ -43,23 +43,41 @@
       </div>
 
       <dl class="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-4">
-        <div class="bg-surface px-4 py-3">
-          <dt class="text-xs text-fg-subtle">Rede</dt>
-          <dd class="mt-1 text-sm" [class]="consoleFacts() ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.network ?? 'Sem dados' }}</dd>
-        </div>
-        <div class="bg-surface px-4 py-3">
-          <dt class="text-xs text-fg-subtle">Última resposta</dt>
-          <dd class="mt-1 text-sm" [class]="consoleFacts() ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.lastSeen ?? 'Sem dados' }}</dd>
-        </div>
-        <div class="bg-surface px-4 py-3">
-          <dt class="text-xs text-fg-subtle">Mudança de estado</dt>
-          <dd class="mt-1 text-sm" [class]="consoleFacts()?.lastChange ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.lastChange ?? 'Sem dados' }}</dd>
-        </div>
-        <div class="bg-surface px-4 py-3">
-          <dt class="text-xs text-fg-subtle">Última verificação</dt>
-          <dd class="mt-1 text-sm" [class]="consoleFacts()?.lastCheck ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.lastCheck ?? 'Sem dados' }}</dd>
-        </div>
+        @if (consoleFacts(); as facts) {
+          @for (fact of facts; track fact.label) {
+            <div class="bg-surface px-4 py-3">
+              <dt class="text-xs text-fg-subtle">{{ fact.label }}</dt>
+              <dd class="mt-1 truncate text-sm" [class]="fact.freshness === 'unavailable' ? 'text-fg-muted' : 'text-fg'" [title]="fact.value">{{ fact.value }}</dd>
+              <hub-freshness-badge class="mt-2 inline-flex origin-left scale-90" [state]="fact.freshness" />
+            </div>
+          }
+        } @else {
+          @for (label of ['Rede', 'Última conexão', 'Última atividade', 'Última verificação']; track label) {
+            <div class="bg-surface px-4 py-3">
+              <dt class="text-xs text-fg-subtle">{{ label }}</dt>
+              <dd class="mt-1 text-sm text-fg-muted">Sem dados</dd>
+            </div>
+          }
+        }
       </dl>
+
+      @if (primaryConsole(); as console) {
+        <div class="relative mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" class="btn-primary" [disabled]="!!wakeBlocker() || busy() !== null" (click)="wake()">
+            @if (busy() === 'wake') { <svg lucideLoaderCircle [size]="15" class="animate-spin"></svg>Despertando… } @else { <svg lucidePower [size]="15"></svg>Despertar }
+          </button>
+          <button type="button" class="btn-secondary" [disabled]="busy() !== null" (click)="check()">
+            <svg lucideRefreshCw [size]="15" [class.animate-spin]="busy() === 'check'"></svg>Verificar agora
+          </button>
+          <a routerLink="/console" class="btn-ghost">Gerenciar console</a>
+        </div>
+        @if (wakeBlocker(); as reason) {
+          <p class="relative mt-2 text-xs text-fg-subtle">{{ reason }}</p>
+        }
+        @if (actionMessage(); as message) {
+          <p class="alert relative mt-4" [class]="message.ok ? 'alert-info' : 'alert-danger'" role="status">{{ message.text }}</p>
+        }
+      }
 
       @if (!primaryConsole()) {
         <p class="relative mt-5 text-sm text-fg-muted">

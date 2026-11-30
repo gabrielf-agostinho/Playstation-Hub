@@ -71,6 +71,10 @@ export interface ConsoleStatus {
   stateChangedAt: string | null;
   /** After this instant the evidence is no longer trusted and the state is stale. */
   expiresAt: string | null;
+  /** Title running at the last check (only while online). */
+  runningAppName: string | null;
+  lastActivityName: string | null;
+  lastActivityAt: string | null;
 }
 
 export interface ConsolePairing {

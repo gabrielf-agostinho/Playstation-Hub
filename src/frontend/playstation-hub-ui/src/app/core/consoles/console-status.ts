@@ -1,4 +1,4 @@
-import { ConsoleState, ConsoleStatus, NetworkReachability } from '../api/api.models';
+import { ConsoleState, ConsoleStatus, GameConsole, NetworkReachability } from '../api/api.models';
 import { RealtimeState } from '../realtime/realtime.service';
 import { DataFreshness } from '../../shared/ui/freshness-badge';
 import { StatusTone } from '../../shared/ui/status-pill';
@@ -34,6 +34,17 @@ export function presentReachability(status: ConsoleStatus, now: number): string 
     return 'Não verificada';
   }
   return effectiveState(status, now) === 'stale' ? 'Desatualizada' : reachabilityLabel[status.reachability];
+}
+
+/** Why waking is not possible right now, shown next to the disabled action; null when it is. */
+export function wakeBlocker(console: GameConsole, now: number): string | null {
+  if (!console.pairing) {
+    return 'Para despertar o console, pareie-o primeiro.';
+  }
+  if (effectiveState(console.status, now) === 'online') {
+    return 'O console já está ligado.';
+  }
+  return null;
 }
 
 /** A check is "confirmed" only while it is fresh and the realtime channel can report newer ones. */

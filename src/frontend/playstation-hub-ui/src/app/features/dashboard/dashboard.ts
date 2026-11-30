@@ -9,6 +9,9 @@ import {
   LucideGlobe,
   LucideLock,
   LucideMonitorPlay,
+  LucidePower,
+  LucideRefreshCw,
+  LucideLoaderCircle,
   LucideRadio,
   LucideServer,
   LucideSettings,
@@ -23,7 +26,7 @@ import { PreferencesStore } from '../../core/preferences/preferences.store';
 import { RealtimeService } from '../../core/realtime/realtime.service';
 import { DataFreshness, FreshnessBadge } from '../../shared/ui/freshness-badge';
 import { ConsoleStateBadges } from '../../shared/console/console-state-badges';
-import { presentReachability } from '../../core/consoles/console-status';
+import { effectiveState, presentReachability, statusFreshness, wakeBlocker } from '../../core/consoles/console-status';
 import { PageHeader } from '../../shared/ui/page-header';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { formatDuration, formatRelative } from '../../shared/time';
@@ -48,6 +51,9 @@ const integrationKeys = ['console', 'remote-play', 'psn', 'automation', 'assista
     LucideTv,
     LucideArrowRight,
     LucideMonitorPlay,
+    LucidePower,
+    LucideRefreshCw,
+    LucideLoaderCircle,
     LucideBot,
     LucideSettings,
   ],
@@ -91,20 +97,82 @@ export class Dashboard {
 
   protected readonly primaryConsole = computed(() => this.consoles.consoles()?.[0] ?? null);
 
-  protected readonly consoleFacts = computed(() => {
+  /**
+   * Each indicator declares its own freshness: values from the last check follow that check; historical
+   * facts are confirmed once recorded; the last activity is estimated, because titles are only seen at checks.
+   */
+  protected readonly consoleFacts = computed<{ label: string; value: string; freshness: DataFreshness }[] | null>(() => {
     const console = this.primaryConsole();
     if (!console) {
       return null;
     }
     const { status } = console;
-    const relative = (iso: string | null) => (iso ? formatRelative(iso, this.now()) : null);
-    return {
-      network: presentReachability(status, this.now()),
-      lastSeen: relative(status.lastSeenAt) ?? 'Nunca',
-      lastChange: relative(status.stateChangedAt),
-      lastCheck: relative(status.lastCheckedAt),
-    };
+    const now = this.now();
+    const live = statusFreshness(status, now, this.realtimeState());
+    const relative = (iso: string) => formatRelative(iso, now);
+    const playingNow = effectiveState(status, now) === 'online' && status.runningAppName;
+
+    return [
+      { label: 'Rede', value: presentReachability(status, now), freshness: live },
+      {
+        label: 'Última conexão',
+        value: status.lastSeenAt ? relative(status.lastSeenAt) : 'Nunca',
+        freshness: status.lastSeenAt ? 'confirmed' : 'unavailable',
+      },
+      playingNow
+        ? { label: 'Última atividade', value: `Jogando ${status.runningAppName}`, freshness: live }
+        : status.lastActivityName && status.lastActivityAt
+          ? { label: 'Última atividade', value: `${status.lastActivityName} · ${relative(status.lastActivityAt)}`, freshness: 'estimated' as const }
+          : { label: 'Última atividade', value: 'Sem dados', freshness: 'unavailable' as const },
+      {
+        label: 'Última verificação',
+        value: status.lastCheckedAt ? relative(status.lastCheckedAt) : 'Nunca',
+        freshness: live,
+      },
+    ];
   });
+
+  protected readonly wakeBlocker = computed(() => {
+    const console = this.primaryConsole();
+    return console ? wakeBlocker(console, this.now()) : null;
+  });
+
+  protected readonly busy = signal<'wake' | 'check' | null>(null);
+  protected readonly actionMessage = signal<{ ok: boolean; text: string } | null>(null);
+
+  protected async wake(): Promise<void> {
+    const console = this.primaryConsole();
+    if (!console) {
+      return;
+    }
+    await this.act('wake', async () => {
+      const result = await this.consoles.wake(console.id);
+      return { ok: result.outcome === 'succeeded' || result.outcome === 'alreadyOn', text: result.message };
+    });
+  }
+
+  protected async check(): Promise<void> {
+    const console = this.primaryConsole();
+    if (!console) {
+      return;
+    }
+    await this.act('check', async () => {
+      await this.consoles.check(console.id);
+      return null;
+    });
+  }
+
+  private async act(kind: 'wake' | 'check', action: () => Promise<{ ok: boolean; text: string } | null>): Promise<void> {
+    this.busy.set(kind);
+    this.actionMessage.set(null);
+    try {
+      this.actionMessage.set(await action());
+    } catch (error) {
+      this.actionMessage.set({ ok: false, text: describeError(error, 'Não foi possível concluir a ação.') });
+    } finally {
+      this.busy.set(null);
+    }
+  }
 
   constructor() {
     this.realtime.connected.pipe(takeUntilDestroyed()).subscribe(() => void this.refresh());

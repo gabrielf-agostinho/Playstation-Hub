@@ -12,6 +12,9 @@ const status = (overrides: Partial<ConsoleStatus> = {}): ConsoleStatus => ({
   lastSeenAt: '2026-11-30T11:59:50Z',
   stateChangedAt: '2026-11-30T11:00:00Z',
   expiresAt: '2026-11-30T12:00:50Z',
+  runningAppName: null,
+  lastActivityName: null,
+  lastActivityAt: null,
   ...overrides,
 });
 
