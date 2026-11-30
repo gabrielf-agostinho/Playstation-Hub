@@ -39,7 +39,7 @@ public sealed class HubTestHost : IAsyncDisposable
 
     public TestServer Server => App.GetTestServer();
 
-    public static async Task<HubTestHost> StartAsync(string? root = null, DesktopSession? desktop = null)
+    public static async Task<HubTestHost> StartAsync(string? root = null, DesktopSession? desktop = null, Action<IServiceCollection>? services = null)
     {
         var ownsDirectory = root is null;
         root ??= Directory.CreateTempSubdirectory("pshub-it-").FullName;
@@ -50,6 +50,7 @@ public sealed class HubTestHost : IAsyncDisposable
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton<IPasswordHasher>(new Pbkdf2PasswordHasher(iterations: 1_000));
             builder.Services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
+            services?.Invoke(builder.Services);
         });
 
         await app.StartAsync();

@@ -1,4 +1,5 @@
 using PlayStationHub.Application.Consoles;
+using PlayStationHub.Application.Consoles.Discovery;
 
 namespace PlayStationHub.Api.Endpoints;
 
@@ -10,6 +11,18 @@ internal static class ConsoleEndpoints
 
         group.MapGet("/", (ConsoleService service, CancellationToken cancellationToken) =>
             service.ListAsync(cancellationToken));
+
+        // Discovery is a single, server-wide scan: clients start it, follow it over SignalR, and may cancel it.
+        group.MapGet("/discovery", (ConsoleDiscoveryService discovery) => discovery.Current);
+
+        group.MapPost("/discovery", async (ConsoleDiscoveryService discovery, CancellationToken cancellationToken) =>
+            TypedResults.Accepted("/api/consoles/discovery", await discovery.StartAsync(cancellationToken).ConfigureAwait(false)));
+
+        group.MapDelete("/discovery", (ConsoleDiscoveryService discovery) =>
+        {
+            discovery.Cancel();
+            return TypedResults.Accepted("/api/consoles/discovery");
+        });
 
         group.MapGet("/{id:guid}", async Task<IResult> (Guid id, ConsoleService service, CancellationToken cancellationToken) =>
             await service.GetAsync(id, cancellationToken).ConfigureAwait(false) is { } console

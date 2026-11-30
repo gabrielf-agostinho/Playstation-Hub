@@ -1,4 +1,5 @@
 using PlayStationHub.Application.Consoles;
+using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Preferences;
 
@@ -16,6 +17,8 @@ public interface IEventsClient
     Task ConsoleUpdated(ConsoleDto console);
 
     Task ConsoleRemoved(Guid consoleId);
+
+    Task DiscoveryChanged(DiscoverySnapshot discovery);
 
     Task ConnectedClientsChanged(int count);
 

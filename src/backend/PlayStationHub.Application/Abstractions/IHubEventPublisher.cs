@@ -1,4 +1,5 @@
 using PlayStationHub.Application.Consoles;
+using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Preferences;
 
@@ -16,4 +17,6 @@ public interface IHubEventPublisher
     Task ConsoleUpdatedAsync(ConsoleDto console, CancellationToken cancellationToken);
 
     Task ConsoleRemovedAsync(Guid consoleId, CancellationToken cancellationToken);
+
+    Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken);
 }

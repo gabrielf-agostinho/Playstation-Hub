@@ -13,6 +13,7 @@ using PlayStationHub.Infrastructure;
 using PlayStationHub.Infrastructure.Hosting;
 using PlayStationHub.Infrastructure.Paths;
 using PlayStationHub.Infrastructure.Persistence;
+using PlayStationHub.Integrations.PlayStation;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
@@ -108,6 +109,7 @@ public static class HubApplication
     {
         services.AddApplication();
         services.AddInfrastructure(paths);
+        services.AddPlayStationIntegration();
 
         services.AddSingleton(new ActiveHostSettings(activeHostSettings));
         services.AddSingleton(runtimeInfo);

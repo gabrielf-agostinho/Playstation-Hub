@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.SignalR;
 using PlayStationHub.Application.Abstractions;
 using PlayStationHub.Application.Consoles;
+using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Preferences;
 
@@ -22,4 +23,7 @@ internal sealed class SignalRHubEventPublisher(IHubContext<EventsHub, IEventsCli
 
     public Task ConsoleRemovedAsync(Guid consoleId, CancellationToken cancellationToken) =>
         hubContext.Clients.All.ConsoleRemoved(consoleId);
+
+    public Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken) =>
+        hubContext.Clients.All.DiscoveryChanged(discovery);
 }

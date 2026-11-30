@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PlayStationHub.Application.Consoles;
+using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Preferences;
 using PlayStationHub.Application.Security;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<HostSettingsService>();
         services.AddScoped<SystemStatusService>();
         services.AddScoped<ConsoleService>();
+        services.AddSingleton<ConsoleDiscoveryService>();
         return services;
     }
 }
