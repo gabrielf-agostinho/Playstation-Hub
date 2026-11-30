@@ -71,9 +71,11 @@ device-discovery-protocol-version:00030010
 Enviado em unicast para a porta 9302. O console **não responde** ao `WAKEUP`; o resultado só pode
 ser confirmado por buscas seguintes até a resposta mudar para `200 Ok` (ou o tempo esgotar).
 
-`user-credential` é derivada da chave de registro do Remote Play (`RP-RegistKey`), obtida no
-**pareamento**: nas implementações abertas, são os 8 primeiros bytes da chave, lidos como texto
-hexadecimal, convertidos para um número de 64 bits e escritos em decimal. Sem pareamento não há wake.
+`user-credential` é derivada da chave de registro do Remote Play (`rp_regist_key`, 16 bytes), obtida no
+**pareamento**. Conforme o Chiaki-ng (`gui/src/discoverymanager.cpp`), a chave contém **texto ASCII
+hexadecimal** completado com bytes nulos: o texto até o primeiro nulo (no máximo 8 caracteres) é lido
+como número hexadecimal de 64 bits e enviado **em decimal**. O datagrama inclui o nulo final da string C.
+Sem pareamento não há wake.
 
 ## O que é confirmável
 
@@ -166,5 +168,19 @@ investigação #10.
   uma evidência que só expirou e foi renovada com o mesmo resultado não é uma mudança. A listagem
   mostra só transições por padrão (`includeChecks=true` inclui as verificações). Retenção configurável
   de 1 a 365 dias (padrão 30), aplicada a cada hora.
+- **Pareamento (#8):** o hub lê a configuração do Chiaki-ng (QSettings, organização e aplicação
+  `Chiaki`): `~/.config/Chiaki/Chiaki.conf` ou, no Flatpak,
+  `~/.var/app/io.github.streetpea.Chiaki4deck/config/Chiaki/Chiaki.conf`; também aceita o arquivo
+  enviado pela interface. Cada item do array `registered_hosts` traz `server_nickname`, `target`
+  (PS5 a partir de 1 000 000), `server_mac` (6 bytes, igual ao `host-id` da descoberta), `rp_regist_key`
+  e `rp_key` (16 bytes cada, `@ByteArray(...)`) e `rp_key_type`. As chaves são cifradas com ASP.NET Core
+  Data Protection (anel de chaves no diretório de dados, fora do banco) e nunca saem do backend; a
+  migração para o cofre do sistema operacional é a issue #18. No Windows o QSettings usa o registro, ainda
+  não suportado (fase 8). **Pendente:** validar o leitor com um `Chiaki.conf` real gerado pelo Chiaki-ng —
+  os testes usam arquivos escritos conforme as regras de escape do Qt.
+- **Wake (#6):** exige pareamento; se o console já está Online, nada é enviado. O hub envia `WAKEUP`,
+  aguarda 1 s e verifica o estado, repetindo até o console responder `200` com o `host-id` esperado ou
+  até 25 s (os mesmos tempos do Chiaki-ng). Resultado: despertado, já ligado, tempo esgotado ou falha;
+  pedido e resultado ficam no histórico. Um segundo pedido simultâneo para o mesmo console recebe `409`.
 - **Monitoramento periódico:** intervalo configurável (15 s a 1 h, padrão 30 s); só roda enquanto há
   algum cliente conectado ao canal em tempo real. Sem clientes, nada é verificado e o estado expira.

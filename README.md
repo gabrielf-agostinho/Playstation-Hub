@@ -12,7 +12,7 @@ compartilham a mesma aplicação Angular:
 > **Estado atual: fase 2 (gerenciamento do console) em andamento.** A fundação (backend, persistência,
 > autenticação, tempo real, layout, configurações e shell desktop) está pronta, e o cadastro de consoles
 > (manual ou pela descoberta na rede local), a verificação de conectividade e o monitoramento de estado
-> e o histórico de conexões já funcionam. Wake e pareamento ainda não foram implementados.
+> o histórico de conexões, o pareamento (importado do Chiaki-ng) e o wake já funcionam.
 > Os módulos Games, Remote Play, Achievements, Automation e AI Assistant ainda **não** existem no
 > backend; a interface os identifica como "planejados" e não exibe dados sobre eles.
 
