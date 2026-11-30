@@ -32,9 +32,15 @@ public sealed class PairingTests
         Assert.Equal("chiakiNg", JsonDocument.Parse(importedJson).RootElement.GetProperty("pairing").GetProperty("source").GetString());
         Assert.DoesNotContain("a1b2c3d4", importedJson, StringComparison.OrdinalIgnoreCase);
 
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        var database = await File.ReadAllBytesAsync(Path.Combine(host.Root, "data", "playstation-hub.db"), TestContext.Current.CancellationToken);
-        Assert.DoesNotContain("a1b2c3d4", Encoding.Latin1.GetString(database), StringComparison.OrdinalIgnoreCase);
+        // With WAL, recent writes live in the -wal file; every database file must be free of the plain key.
+        var databaseFiles = Directory.GetFiles(Path.Combine(host.Root, "data"), "playstation-hub.db*");
+        Assert.Contains(databaseFiles, f => f.EndsWith("-wal", StringComparison.Ordinal) || f.EndsWith(".db", StringComparison.Ordinal));
+        foreach (var file in databaseFiles)
+        {
+            await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream, Encoding.Latin1);
+            Assert.DoesNotContain("a1b2c3d4", await reader.ReadToEndAsync(TestContext.Current.CancellationToken), StringComparison.OrdinalIgnoreCase);
+        }
 
         var removed = await client.DeleteAsync($"/api/consoles/{console.GetProperty("id").GetGuid()}/pairing");
         var afterRemoval = await removed.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);

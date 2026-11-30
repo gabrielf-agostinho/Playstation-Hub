@@ -8,7 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using PlayStationHub.Api;
 using PlayStationHub.Api.Hosting;
 using PlayStationHub.Application.Abstractions;
+using Microsoft.EntityFrameworkCore;
 using PlayStationHub.Infrastructure.Paths;
+using PlayStationHub.Infrastructure.Persistence;
 using PlayStationHub.Infrastructure.Security;
 
 namespace PlayStationHub.IntegrationTests.Infrastructure;
@@ -66,9 +68,20 @@ public sealed class HubTestHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        string? connectionString;
+        using (var scope = App.Services.CreateScope())
+        {
+            connectionString = scope.ServiceProvider.GetRequiredService<HubDbContext>().Database.GetConnectionString();
+        }
+
         await App.StopAsync();
         await App.DisposeAsync();
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+
+        // Only this host's pool: ClearAllPools is process-wide and races with hosts of tests running in parallel.
+        using (var connection = new Microsoft.Data.Sqlite.SqliteConnection(connectionString))
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearPool(connection);
+        }
         if (_ownsDirectory)
         {
             Directory.Delete(Root, recursive: true);
