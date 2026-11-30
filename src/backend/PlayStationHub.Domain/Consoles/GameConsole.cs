@@ -78,12 +78,15 @@ public sealed class GameConsole
         UpdatedAt = now;
     }
 
-    /// <summary>Applies the evidence of a check. Returns whether the effective state or reachability changed.</summary>
-    public bool RecordCheck(ConsoleCheck check, TimeSpan freshnessWindow)
+    /// <summary>
+    /// Applies the evidence of a check. Returns whether the observed state or reachability changed;
+    /// evidence merely expiring (stale) and being refreshed with the same result is not a change.
+    /// </summary>
+    public bool RecordCheck(ConsoleCheck check)
     {
         ArgumentNullException.ThrowIfNull(check);
 
-        var previousState = StateAt(check.CheckedAt, freshnessWindow);
+        var previousState = LastKnownState;
         var previousReachability = Reachability;
 
         var answeredDdp = check.ReportedPowerState is not null;

@@ -32,7 +32,7 @@ public sealed class ConsoleStatusTests
     {
         var console = Console();
 
-        var changed = console.RecordCheck(Check(reported), Window);
+        var changed = console.RecordCheck(Check(reported));
 
         Assert.True(changed);
         Assert.Equal(expected, console.StateAt(Now, Window));
@@ -45,9 +45,9 @@ public sealed class ConsoleStatusTests
     public void Same_evidence_again_is_not_a_transition()
     {
         var console = Console();
-        console.RecordCheck(Check(ConsolePowerState.On), Window);
+        console.RecordCheck(Check(ConsolePowerState.On));
 
-        var changed = console.RecordCheck(Check(ConsolePowerState.On, seconds: 30), Window);
+        var changed = console.RecordCheck(Check(ConsolePowerState.On, seconds: 30));
 
         Assert.False(changed);
         Assert.Equal(Now, console.StateChangedAt);
@@ -59,7 +59,7 @@ public sealed class ConsoleStatusTests
     {
         var console = Console();
 
-        console.RecordCheck(Check(ping: false), Window);
+        console.RecordCheck(Check(ping: false));
 
         Assert.Equal(ConsoleState.Offline, console.StateAt(Now, Window));
         Assert.Equal(NetworkReachability.Unreachable, console.Reachability);
@@ -71,7 +71,7 @@ public sealed class ConsoleStatusTests
     {
         var console = Console();
 
-        console.RecordCheck(Check(ping: true), Window);
+        console.RecordCheck(Check(ping: true));
 
         Assert.Equal(ConsoleState.Unknown, console.StateAt(Now, Window));
         Assert.Equal(NetworkReachability.Reachable, console.Reachability);
@@ -82,7 +82,7 @@ public sealed class ConsoleStatusTests
     {
         var console = Console();
 
-        console.RecordCheck(Check(ping: null), Window);
+        console.RecordCheck(Check(ping: null));
 
         Assert.Equal(ConsoleState.Unknown, console.StateAt(Now, Window));
         Assert.Equal(NetworkReachability.Unknown, console.Reachability);
@@ -93,7 +93,7 @@ public sealed class ConsoleStatusTests
     {
         var console = Console();
 
-        console.RecordCheck(Check(ConsolePowerState.On, hostId: "FFFFFFFFFFFF"), Window);
+        console.RecordCheck(Check(ConsolePowerState.On, hostId: "FFFFFFFFFFFF"));
 
         Assert.True(console.IdentityMismatch);
         Assert.Equal(ConsoleState.Unknown, console.StateAt(Now, Window));
@@ -105,14 +105,15 @@ public sealed class ConsoleStatusTests
     public void Evidence_expires_into_stale_and_back()
     {
         var console = Console();
-        console.RecordCheck(Check(ConsolePowerState.On), Window);
+        console.RecordCheck(Check(ConsolePowerState.On));
 
         Assert.Equal(ConsoleState.Online, console.StateAt(Now + Window, Window));
         Assert.Equal(ConsoleState.Stale, console.StateAt(Now + Window + TimeSpan.FromSeconds(1), Window));
         Assert.Equal(ConsoleState.Online, console.LastKnownState);
 
-        var changed = console.RecordCheck(Check(ConsolePowerState.On, seconds: 120), Window);
-        Assert.True(changed);
+        // Refreshing expired evidence with the same observation is not a transition.
+        var changed = console.RecordCheck(Check(ConsolePowerState.On, seconds: 120));
+        Assert.False(changed);
         Assert.Equal(ConsoleState.Online, console.StateAt(Now.AddSeconds(120), Window));
     }
 
@@ -120,7 +121,7 @@ public sealed class ConsoleStatusTests
     public void Changing_the_address_discards_old_evidence()
     {
         var console = Console();
-        console.RecordCheck(Check(ConsolePowerState.On), Window);
+        console.RecordCheck(Check(ConsolePowerState.On));
 
         console.Update("PS5", "192.168.1.41", null, HostId, Now.AddMinutes(1));
         Assert.Equal(ConsoleState.Unknown, console.StateAt(Now.AddMinutes(1), Window));
@@ -137,7 +138,7 @@ public sealed class ConsoleStatusTests
     {
         var settings = MonitoringSettings.CreateDefault(Now);
 
-        var error = Assert.Throws<DomainValidationException>(() => settings.Update(true, seconds, Now));
+        var error = Assert.Throws<DomainValidationException>(() => settings.Update(true, seconds, 30, Now));
         Assert.Equal(nameof(MonitoringSettings.IntervalSeconds), error.Field);
     }
 
@@ -149,7 +150,7 @@ public sealed class ConsoleStatusTests
     {
         var settings = MonitoringSettings.CreateDefault(Now);
 
-        settings.Update(enabled, interval, Now);
+        settings.Update(enabled, interval, 30, Now);
 
         Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), settings.FreshnessWindow);
     }

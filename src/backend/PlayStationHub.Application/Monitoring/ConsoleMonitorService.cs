@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using PlayStationHub.Application.Abstractions;
 using PlayStationHub.Application.Consoles;
 using PlayStationHub.Domain.Consoles;
+using PlayStationHub.Domain.History;
 
 namespace PlayStationHub.Application.Monitoring;
 
@@ -10,6 +11,7 @@ public sealed class ConsoleMonitorService(
     IGameConsoleRepository consoles,
     MonitoringSettingsService settings,
     IConsoleProbe probe,
+    IConnectionHistoryRepository history,
     IUnitOfWork unitOfWork,
     IHubEventPublisher eventPublisher,
     TimeProvider timeProvider,
@@ -40,7 +42,14 @@ public sealed class ConsoleMonitorService(
     {
         var result = await probe.ProbeAsync(console.IpAddress, cancellationToken).ConfigureAwait(false);
         var now = timeProvider.GetUtcNow();
-        var changed = console.RecordCheck(new ConsoleCheck(now, result.PowerState, result.HostId, result.AnsweredPing), window);
+        var previousState = console.LastKnownState;
+        var changed = console.RecordCheck(new ConsoleCheck(now, result.PowerState, result.HostId, result.AnsweredPing));
+        history.Add(ConnectionEvent.ForCheck(console, now));
+        if (changed)
+        {
+            history.Add(ConnectionEvent.ForStateChange(console, previousState, now));
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         if (changed)
