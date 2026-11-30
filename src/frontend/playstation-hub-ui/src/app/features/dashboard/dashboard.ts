@@ -17,6 +17,7 @@ import {
 } from '@lucide/angular';
 import { HostSettings, ModuleStatus, SystemStatusResponse } from '../../core/api/api.models';
 import { HubApi } from '../../core/api/hub-api';
+import { ConsoleStore } from '../../core/consoles/console.store';
 import { describeError } from '../../core/api/problem';
 import { PreferencesStore } from '../../core/preferences/preferences.store';
 import { RealtimeService } from '../../core/realtime/realtime.service';
@@ -53,6 +54,7 @@ export class Dashboard {
   private readonly api = inject(HubApi);
   private readonly realtime = inject(RealtimeService);
   protected readonly preferences = inject(PreferencesStore);
+  protected readonly consoles = inject(ConsoleStore);
 
   protected readonly status = signal<SystemStatusResponse | null>(null);
   protected readonly host = signal<HostSettings | null>(null);
@@ -84,7 +86,7 @@ export class Dashboard {
     () => this.status()?.system.modules.filter((module) => integrationKeys.includes(module.key)) ?? [],
   );
 
-  protected readonly consoleModule = computed(() => this.status()?.system.modules.find((module) => module.key === 'console'));
+  protected readonly primaryConsole = computed(() => this.consoles.consoles()?.[0] ?? null);
 
   constructor() {
     this.realtime.connected.pipe(takeUntilDestroyed()).subscribe(() => void this.refresh());
@@ -97,6 +99,8 @@ export class Dashboard {
   }
 
   protected async refresh(): Promise<void> {
+    // The console card reports its own unavailability; it must not hide the system status.
+    void this.consoles.load().catch(() => undefined);
     try {
       const [status, host] = await Promise.all([
         firstValueFrom(this.api.getSystemStatus()),

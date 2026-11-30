@@ -23,12 +23,17 @@
             <svg lucideTv [size]="22" class="text-fg-muted"></svg>
           </div>
           <div>
-            <h2 id="console-title" class="text-lg font-semibold text-fg">PlayStation 5</h2>
-            <p class="text-sm text-fg-muted">Nenhum console cadastrado</p>
+            @if (primaryConsole(); as console) {
+              <h2 id="console-title" class="text-lg font-semibold text-fg">{{ console.name }}</h2>
+              <p class="font-mono text-sm text-fg-muted">{{ console.ipAddress }}</p>
+            } @else {
+              <h2 id="console-title" class="text-lg font-semibold text-fg">PlayStation 5</h2>
+              <p class="text-sm text-fg-muted">{{ consoles.loaded() ? 'Nenhum console cadastrado' : 'Consoles indisponíveis' }}</p>
+            }
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <hub-status-pill label="Desconhecido" tone="neutral" />
+          <hub-status-pill [label]="primaryConsole() ? 'Não verificado' : 'Desconhecido'" tone="neutral" />
           <hub-freshness-badge state="unavailable" />
         </div>
       </div>
@@ -43,13 +48,11 @@
       </dl>
 
       <p class="relative mt-5 text-sm text-fg-muted">
-        O cadastro, a descoberta na rede e o monitoramento do console chegam
-        @if (consoleModule(); as module) {
-          na fase {{ module.plannedPhase }}.
+        @if (primaryConsole()) {
+          O hub ainda não verifica a conectividade nem o estado do console, por isso não exibe esses dados.
         } @else {
-          em uma próxima versão.
+          <a routerLink="/console" class="text-accent hover:underline">Cadastre o console</a> para que o hub passe a acompanhá-lo.
         }
-        Até lá, o hub não exibe nenhuma informação sobre o console.
       </p>
     </section>
 
