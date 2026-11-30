@@ -4,6 +4,7 @@ using PlayStationHub.Application.Abstractions;
 using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
+using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
 using PlayStationHub.Domain.Consoles;
 
@@ -132,5 +133,9 @@ public sealed class ConsoleDiscoveryServiceTests
         public Task ConsoleUpdatedAsync(ConsoleDto console, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task ConsoleRemovedAsync(Guid consoleId, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task ConsoleStatusChangedAsync(ConsoleDto console, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task MonitoringSettingsChangedAsync(MonitoringSettingsDto settings, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

@@ -1,6 +1,7 @@
 using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
+using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
 
 namespace PlayStationHub.Application.Abstractions;
@@ -17,6 +18,11 @@ public interface IHubEventPublisher
     Task ConsoleUpdatedAsync(ConsoleDto console, CancellationToken cancellationToken);
 
     Task ConsoleRemovedAsync(Guid consoleId, CancellationToken cancellationToken);
+
+    /// <summary>Sent after every check, so clients can show when the console was last verified.</summary>
+    Task ConsoleStatusChangedAsync(ConsoleDto console, CancellationToken cancellationToken);
+
+    Task MonitoringSettingsChangedAsync(MonitoringSettingsDto settings, CancellationToken cancellationToken);
 
     Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken);
 }

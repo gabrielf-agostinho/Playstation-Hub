@@ -3,6 +3,7 @@ using PlayStationHub.Application.Abstractions;
 using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
+using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
 
 namespace PlayStationHub.Api.Realtime;
@@ -23,6 +24,12 @@ internal sealed class SignalRHubEventPublisher(IHubContext<EventsHub, IEventsCli
 
     public Task ConsoleRemovedAsync(Guid consoleId, CancellationToken cancellationToken) =>
         hubContext.Clients.All.ConsoleRemoved(consoleId);
+
+    public Task ConsoleStatusChangedAsync(ConsoleDto console, CancellationToken cancellationToken) =>
+        hubContext.Clients.All.ConsoleStatusChanged(console);
+
+    public Task MonitoringSettingsChangedAsync(MonitoringSettingsDto settings, CancellationToken cancellationToken) =>
+        hubContext.Clients.All.MonitoringSettingsChanged(settings);
 
     public Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken) =>
         hubContext.Clients.All.DiscoveryChanged(discovery);

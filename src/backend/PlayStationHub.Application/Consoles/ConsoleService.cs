@@ -1,12 +1,14 @@
 using Microsoft.Extensions.Logging;
 using PlayStationHub.Application.Abstractions;
 using PlayStationHub.Application.Common;
+using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Domain.Consoles;
 
 namespace PlayStationHub.Application.Consoles;
 
 public sealed class ConsoleService(
     IGameConsoleRepository repository,
+    MonitoringSettingsService monitoringSettings,
     IUnitOfWork unitOfWork,
     IHubEventPublisher eventPublisher,
     TimeProvider timeProvider,
@@ -15,13 +17,15 @@ public sealed class ConsoleService(
     public async Task<IReadOnlyList<ConsoleDto>> ListAsync(CancellationToken cancellationToken)
     {
         var consoles = await repository.ListAsync(cancellationToken).ConfigureAwait(false);
-        return [.. consoles.Select(ConsoleDto.From)];
+        var window = await FreshnessWindowAsync(cancellationToken).ConfigureAwait(false);
+        var now = timeProvider.GetUtcNow();
+        return [.. consoles.Select(c => ConsoleDto.From(c, now, window))];
     }
 
     public async Task<ConsoleDto?> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var console = await repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
-        return console is null ? null : ConsoleDto.From(console);
+        return console is null ? null : ConsoleDto.From(console, timeProvider.GetUtcNow(), await FreshnessWindowAsync(cancellationToken).ConfigureAwait(false));
     }
 
     public async Task<ConsoleDto> RegisterAsync(SaveConsoleCommand command, CancellationToken cancellationToken)
@@ -34,7 +38,7 @@ public sealed class ConsoleService(
         repository.Add(console);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        var dto = ConsoleDto.From(console);
+        var dto = ConsoleDto.From(console, timeProvider.GetUtcNow(), await FreshnessWindowAsync(cancellationToken).ConfigureAwait(false));
         logger.LogInformation("Console {ConsoleId} registered at {IpAddress}", console.Id, console.IpAddress);
         await eventPublisher.ConsoleAddedAsync(dto, cancellationToken).ConfigureAwait(false);
         return dto;
@@ -54,7 +58,7 @@ public sealed class ConsoleService(
         await EnsureUniqueAsync(console, console.Id, cancellationToken).ConfigureAwait(false);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        var dto = ConsoleDto.From(console);
+        var dto = ConsoleDto.From(console, timeProvider.GetUtcNow(), await FreshnessWindowAsync(cancellationToken).ConfigureAwait(false));
         logger.LogInformation("Console {ConsoleId} updated", console.Id);
         await eventPublisher.ConsoleUpdatedAsync(dto, cancellationToken).ConfigureAwait(false);
         return dto;
@@ -75,6 +79,9 @@ public sealed class ConsoleService(
         await eventPublisher.ConsoleRemovedAsync(id, cancellationToken).ConfigureAwait(false);
         return true;
     }
+
+    private async Task<TimeSpan> FreshnessWindowAsync(CancellationToken cancellationToken) =>
+        (await monitoringSettings.GetCurrentAsync(cancellationToken).ConfigureAwait(false)).FreshnessWindow;
 
     private async Task EnsureUniqueAsync(GameConsole console, Guid? exceptId, CancellationToken cancellationToken)
     {

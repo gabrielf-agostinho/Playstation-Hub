@@ -15,6 +15,8 @@ internal sealed class GameConsoleConfiguration : IEntityTypeConfiguration<GameCo
         builder.Property(c => c.IpAddress).HasMaxLength(15).IsRequired();
         builder.Property(c => c.MacAddress).HasMaxLength(17);
         builder.Property(c => c.HostId).HasMaxLength(ConsoleIdentifiers.HostIdLength);
+        builder.Property(c => c.Reachability).HasConversion<string>().HasMaxLength(16);
+        builder.Property(c => c.LastKnownState).HasConversion<string>().HasMaxLength(16);
         builder.Property(c => c.CreatedAt).IsRequired();
         builder.Property(c => c.UpdatedAt).IsRequired();
 

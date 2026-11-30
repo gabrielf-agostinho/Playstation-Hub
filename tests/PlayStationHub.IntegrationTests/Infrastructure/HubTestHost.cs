@@ -50,6 +50,8 @@ public sealed class HubTestHost : IAsyncDisposable
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton<IPasswordHasher>(new Pbkdf2PasswordHasher(iterations: 1_000));
             builder.Services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
+            // Tests never touch the real network; individual tests replace the probe to script answers.
+            builder.Services.AddSingleton<IConsoleProbe>(new FakeConsoleProbe());
             services?.Invoke(builder.Services);
         });
 

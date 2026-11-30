@@ -1,5 +1,6 @@
 using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Consoles.Discovery;
+using PlayStationHub.Application.Monitoring;
 
 namespace PlayStationHub.Api.Endpoints;
 
@@ -37,6 +38,11 @@ internal static class ConsoleEndpoints
 
         group.MapPut("/{id:guid}", async Task<IResult> (Guid id, SaveConsoleCommand command, ConsoleService service, CancellationToken cancellationToken) =>
             await service.UpdateAsync(id, command, cancellationToken).ConfigureAwait(false) is { } console
+                ? TypedResults.Ok(console)
+                : TypedResults.NotFound());
+
+        group.MapPost("/{id:guid}/check", async Task<IResult> (Guid id, ConsoleMonitorService monitor, CancellationToken cancellationToken) =>
+            await monitor.CheckAsync(id, cancellationToken).ConfigureAwait(false) is { } console
                 ? TypedResults.Ok(console)
                 : TypedResults.NotFound());
 

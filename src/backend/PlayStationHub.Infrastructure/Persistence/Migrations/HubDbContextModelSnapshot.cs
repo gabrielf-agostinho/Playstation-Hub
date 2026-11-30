@@ -29,9 +29,23 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         .HasMaxLength(12)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IdentityMismatch")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("IpAddress")
                         .IsRequired()
                         .HasMaxLength(15)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("LastCheckedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastKnownState")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("LastSeenAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("MacAddress")
@@ -41,6 +55,14 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reachability")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("StateChangedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
@@ -55,6 +77,25 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Consoles", (string)null);
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Monitoring.MonitoringSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("IntervalSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MonitoringSettings", (string)null);
                 });
 
             modelBuilder.Entity("PlayStationHub.Domain.Preferences.UserPreferences", b =>
