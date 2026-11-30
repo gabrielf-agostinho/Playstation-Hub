@@ -1,4 +1,5 @@
 using PlayStationHub.Domain.Common;
+using PlayStationHub.Domain.Pairing;
 
 namespace PlayStationHub.Domain.Consoles;
 
@@ -40,6 +41,9 @@ public sealed class GameConsole
     public DateTimeOffset? LastSeenAt { get; private set; }
 
     public DateTimeOffset? StateChangedAt { get; private set; }
+
+    /// <summary>Remote Play registration, required to wake the console.</summary>
+    public ConsolePairing? Pairing { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -117,6 +121,18 @@ public sealed class GameConsole
         }
 
         return changed;
+    }
+
+    public void Pair(ConsolePairing pairing, DateTimeOffset now)
+    {
+        Pairing = pairing ?? throw new ArgumentNullException(nameof(pairing));
+        UpdatedAt = now;
+    }
+
+    public void Unpair(DateTimeOffset now)
+    {
+        Pairing = null;
+        UpdatedAt = now;
     }
 
     /// <summary>The state to show at <paramref name="now"/>: the last known one while fresh, otherwise stale.</summary>
