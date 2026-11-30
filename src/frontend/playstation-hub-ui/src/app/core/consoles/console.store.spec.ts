@@ -11,6 +11,16 @@ const console = (id: string, name: string): GameConsole => ({
   ipAddress: '192.168.1.20',
   macAddress: null,
   hostId: null,
+  status: {
+    state: 'unknown',
+    lastKnownState: 'unknown',
+    reachability: 'unknown',
+    identityMismatch: false,
+    lastCheckedAt: null,
+    lastSeenAt: null,
+    stateChangedAt: null,
+    expiresAt: null,
+  },
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
 });

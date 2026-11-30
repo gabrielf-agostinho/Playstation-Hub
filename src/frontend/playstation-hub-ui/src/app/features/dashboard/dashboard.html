@@ -32,28 +32,40 @@
             }
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <hub-status-pill [label]="primaryConsole() ? 'Não verificado' : 'Desconhecido'" tone="neutral" />
-          <hub-freshness-badge state="unavailable" />
-        </div>
+        @if (primaryConsole(); as console) {
+          <hub-console-state-badges [status]="console.status" [now]="now()" />
+        } @else {
+          <div class="flex items-center gap-2">
+            <hub-status-pill label="Desconhecido" tone="neutral" />
+            <hub-freshness-badge state="unavailable" />
+          </div>
+        }
       </div>
 
       <dl class="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-4">
-        @for (field of ['Rede', 'Última conexão', 'Última atividade', 'Último jogo']; track field) {
-          <div class="bg-surface px-4 py-3">
-            <dt class="text-xs text-fg-subtle">{{ field }}</dt>
-            <dd class="mt-1 text-sm text-fg-muted">Sem dados</dd>
-          </div>
-        }
+        <div class="bg-surface px-4 py-3">
+          <dt class="text-xs text-fg-subtle">Rede</dt>
+          <dd class="mt-1 text-sm" [class]="consoleFacts() ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.network ?? 'Sem dados' }}</dd>
+        </div>
+        <div class="bg-surface px-4 py-3">
+          <dt class="text-xs text-fg-subtle">Última resposta</dt>
+          <dd class="mt-1 text-sm" [class]="consoleFacts() ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.lastSeen ?? 'Sem dados' }}</dd>
+        </div>
+        <div class="bg-surface px-4 py-3">
+          <dt class="text-xs text-fg-subtle">Mudança de estado</dt>
+          <dd class="mt-1 text-sm" [class]="consoleFacts()?.lastChange ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.lastChange ?? 'Sem dados' }}</dd>
+        </div>
+        <div class="bg-surface px-4 py-3">
+          <dt class="text-xs text-fg-subtle">Última verificação</dt>
+          <dd class="mt-1 text-sm" [class]="consoleFacts()?.lastCheck ? 'text-fg' : 'text-fg-muted'">{{ consoleFacts()?.lastCheck ?? 'Sem dados' }}</dd>
+        </div>
       </dl>
 
-      <p class="relative mt-5 text-sm text-fg-muted">
-        @if (primaryConsole()) {
-          O hub ainda não verifica a conectividade nem o estado do console, por isso não exibe esses dados.
-        } @else {
+      @if (!primaryConsole()) {
+        <p class="relative mt-5 text-sm text-fg-muted">
           <a routerLink="/console" class="text-accent hover:underline">Cadastre o console</a> para que o hub passe a acompanhá-lo.
-        }
-      </p>
+        </p>
+      }
     </section>
 
     <!-- Environment -->

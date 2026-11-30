@@ -40,6 +40,12 @@ export class ConsoleStore {
     return updated;
   }
 
+  async check(id: string): Promise<GameConsole> {
+    const checked = await firstValueFrom(this.api.checkConsole(id));
+    this.upsert(checked);
+    return checked;
+  }
+
   async remove(id: string): Promise<void> {
     await firstValueFrom(this.api.deleteConsole(id));
     this.drop(id);

@@ -22,6 +22,8 @@ import { describeError } from '../../core/api/problem';
 import { PreferencesStore } from '../../core/preferences/preferences.store';
 import { RealtimeService } from '../../core/realtime/realtime.service';
 import { DataFreshness, FreshnessBadge } from '../../shared/ui/freshness-badge';
+import { ConsoleStateBadges } from '../../shared/console/console-state-badges';
+import { presentReachability } from '../../core/consoles/console-status';
 import { PageHeader } from '../../shared/ui/page-header';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { formatDuration, formatRelative } from '../../shared/time';
@@ -36,6 +38,7 @@ const integrationKeys = ['console', 'remote-play', 'psn', 'automation', 'assista
     PageHeader,
     StatusPill,
     FreshnessBadge,
+    ConsoleStateBadges,
     LucideServer,
     LucideDatabase,
     LucideRadio,
@@ -88,11 +91,26 @@ export class Dashboard {
 
   protected readonly primaryConsole = computed(() => this.consoles.consoles()?.[0] ?? null);
 
+  protected readonly consoleFacts = computed(() => {
+    const console = this.primaryConsole();
+    if (!console) {
+      return null;
+    }
+    const { status } = console;
+    const relative = (iso: string | null) => (iso ? formatRelative(iso, this.now()) : null);
+    return {
+      network: presentReachability(status, this.now()),
+      lastSeen: relative(status.lastSeenAt) ?? 'Nunca',
+      lastChange: relative(status.stateChangedAt),
+      lastCheck: relative(status.lastCheckedAt),
+    };
+  });
+
   constructor() {
     this.realtime.connected.pipe(takeUntilDestroyed()).subscribe(() => void this.refresh());
     this.realtime.hostSettingsChanged.pipe(takeUntilDestroyed()).subscribe((settings) => this.host.set(settings));
 
-    const timer = setInterval(() => this.now.set(Date.now()), 30_000);
+    const timer = setInterval(() => this.now.set(Date.now()), 5_000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
 
     void this.refresh();

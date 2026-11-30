@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideLoaderCircle, LucidePencil, LucidePlus, LucideRadar, LucideTrash2, LucideTv } from '@lucide/angular';
+import { LucideLoaderCircle, LucidePencil, LucidePlus, LucideRadar, LucideRefreshCw, LucideTrash2, LucideTriangleAlert, LucideTv } from '@lucide/angular';
 import { GameConsole, SaveConsole } from '../../core/api/api.models';
 import { describeError } from '../../core/api/problem';
 import { ConsoleStore } from '../../core/consoles/console.store';
 import { DiscoveryStore } from '../../core/consoles/discovery.store';
-import { FreshnessBadge } from '../../shared/ui/freshness-badge';
 import { PageHeader } from '../../shared/ui/page-header';
-import { StatusPill } from '../../shared/ui/status-pill';
+import { consoleClock } from '../../shared/console/console-clock';
+import { ConsoleStateBadges } from '../../shared/console/console-state-badges';
+import { presentReachability } from '../../core/consoles/console-status';
+import { formatRelative } from '../../shared/time';
 import { ConsoleDiscovery } from './console-discovery';
 import { ConsoleForm } from './console-form';
 
@@ -16,7 +18,20 @@ type Editing = 'new' | string | null;
 @Component({
   selector: 'hub-console-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, StatusPill, FreshnessBadge, ConsoleForm, ConsoleDiscovery, LucideTv, LucidePlus, LucidePencil, LucideTrash2, LucideLoaderCircle, LucideRadar],
+  imports: [
+    PageHeader,
+    ConsoleStateBadges,
+    ConsoleForm,
+    ConsoleDiscovery,
+    LucideTv,
+    LucidePlus,
+    LucidePencil,
+    LucideTrash2,
+    LucideLoaderCircle,
+    LucideRadar,
+    LucideRefreshCw,
+    LucideTriangleAlert,
+  ],
   template: `
     <div class="space-y-6 fade-up">
       <hub-page-header title="Console" description="Consoles PlayStation 5 que o hub conhece na rede local.">
@@ -69,13 +84,27 @@ type Editing = 'new' | string | null;
                     <p class="font-mono text-sm text-fg-muted">{{ console.ipAddress }}</p>
                   </div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <hub-status-pill label="Não verificado" tone="neutral" />
-                  <hub-freshness-badge state="unavailable" />
-                </div>
+                <hub-console-state-badges [status]="console.status" [now]="now()" />
               </div>
 
-              <dl class="mt-6 grid gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-2">
+              @if (console.status.identityMismatch) {
+                <div class="alert alert-warning mt-5" role="status">
+                  <svg lucideTriangleAlert [size]="18" class="mt-0.5 shrink-0 text-warning"></svg>
+                  <p>Outro console responde em {{ console.ipAddress }}. O endereço provavelmente mudou; procure o console na rede e atualize o cadastro.</p>
+                </div>
+              }
+
+              <dl class="mt-6 grid gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-2 lg:grid-cols-4">
+                <div class="bg-surface px-4 py-3">
+                  <dt class="text-xs text-fg-subtle">Rede</dt>
+                  <dd class="mt-1 text-sm text-fg">{{ reachability(console) }}</dd>
+                </div>
+                <div class="bg-surface px-4 py-3">
+                  <dt class="text-xs text-fg-subtle">Última resposta do console</dt>
+                  <dd class="mt-1 text-sm" [class]="console.status.lastSeenAt ? 'text-fg' : 'text-fg-subtle'">
+                    {{ console.status.lastSeenAt ? relative(console.status.lastSeenAt) : 'Nunca' }}
+                  </dd>
+                </div>
                 <div class="bg-surface px-4 py-3">
                   <dt class="text-xs text-fg-subtle">Endereço MAC</dt>
                   <dd class="mt-1 text-sm" [class]="console.macAddress ? 'font-mono text-fg' : 'text-fg-subtle'">{{ console.macAddress ?? 'Não informado' }}</dd>
@@ -95,11 +124,17 @@ type Editing = 'new' | string | null;
                   </button>
                   <button type="button" class="btn-ghost" [disabled]="removing()" (click)="confirmingRemoval.set(null)">Cancelar</button>
                 } @else {
-                  <button type="button" class="btn-secondary" (click)="startEditing(console)"><svg lucidePencil [size]="15"></svg>Editar</button>
+                  <button type="button" class="btn-secondary" [disabled]="checking().has(console.id)" (click)="check(console)">
+                    <svg lucideRefreshCw [size]="15" [class.animate-spin]="checking().has(console.id)"></svg>Verificar agora
+                  </button>
+                  <button type="button" class="btn-ghost" (click)="startEditing(console)"><svg lucidePencil [size]="15"></svg>Editar</button>
                   <button type="button" class="btn-ghost" (click)="confirmingRemoval.set(console.id)"><svg lucideTrash2 [size]="15"></svg>Remover</button>
                 }
               </div>
-              @if (removeError(); as error) {
+              @if (console.status.lastCheckedAt) {
+                <p class="mt-3 text-xs text-fg-subtle">Verificado {{ relative(console.status.lastCheckedAt) }}.</p>
+              }
+              @if (actionError(); as error) {
                 @if (error.id === console.id) {
                   <p class="alert alert-danger mt-4" role="alert">{{ error.message }}</p>
                 }
@@ -126,11 +161,6 @@ type Editing = 'new' | string | null;
         <p class="flex items-center gap-2 text-sm text-fg-muted"><svg lucideLoaderCircle [size]="16" class="animate-spin"></svg>Carregando consoles…</p>
       }
 
-      @if (store.consoles()?.length) {
-        <p class="text-xs text-fg-subtle">
-          O hub ainda não verifica o estado dos consoles: a conectividade e o monitoramento chegam nas próximas etapas desta fase.
-        </p>
-      }
     </div>
   `,
 })
@@ -147,7 +177,33 @@ export class ConsolePage {
   protected readonly confirmingRemoval = signal<string | null>(null);
   protected readonly removing = signal(false);
   protected readonly loadError = signal<string | null>(null);
-  protected readonly removeError = signal<{ id: string; message: string } | null>(null);
+  protected readonly actionError = signal<{ id: string; message: string } | null>(null);
+  protected readonly checking = signal<ReadonlySet<string>>(new Set());
+  protected readonly now = consoleClock();
+
+  protected reachability(console: GameConsole): string {
+    return presentReachability(console.status, this.now());
+  }
+
+  protected relative(iso: string): string {
+    return formatRelative(iso, this.now());
+  }
+
+  protected async check(console: GameConsole): Promise<void> {
+    this.checking.update((ids) => new Set(ids).add(console.id));
+    this.actionError.set(null);
+    try {
+      await this.store.check(console.id);
+    } catch (error) {
+      this.actionError.set({ id: console.id, message: describeError(error, 'Não foi possível verificar o console.') });
+    } finally {
+      this.checking.update((ids) => {
+        const next = new Set(ids);
+        next.delete(console.id);
+        return next;
+      });
+    }
+  }
 
   constructor() {
     void this.load();
@@ -170,18 +226,18 @@ export class ConsolePage {
 
   protected startEditing(console: GameConsole): void {
     this.confirmingRemoval.set(null);
-    this.removeError.set(null);
+    this.actionError.set(null);
     this.editing.set(console.id);
   }
 
   protected async remove(console: GameConsole): Promise<void> {
     this.removing.set(true);
-    this.removeError.set(null);
+    this.actionError.set(null);
     try {
       await this.store.remove(console.id);
       this.confirmingRemoval.set(null);
     } catch (error) {
-      this.removeError.set({ id: console.id, message: describeError(error, 'Não foi possível remover o console.') });
+      this.actionError.set({ id: console.id, message: describeError(error, 'Não foi possível remover o console.') });
     } finally {
       this.removing.set(false);
     }

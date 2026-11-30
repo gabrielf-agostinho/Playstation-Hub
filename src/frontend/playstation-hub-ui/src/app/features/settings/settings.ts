@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { LucideGlobe, LucideInfo, LucidePalette, LucideShieldCheck } from '@lucide/angular';
+import { LucideActivity, LucideGlobe, LucideInfo, LucidePalette, LucideShieldCheck } from '@lucide/angular';
 import { SystemStatus } from '../../core/api/api.models';
 import { HubApi } from '../../core/api/hub-api';
 import { PageHeader } from '../../shared/ui/page-header';
 import { formatDateTime } from '../../shared/time';
 import { AppearanceSettings } from './appearance-settings';
+import { MonitoringSettingsForm } from './monitoring-settings';
 import { NetworkSettings } from './network-settings';
 import { SecuritySettings } from './security-settings';
 
@@ -16,6 +17,8 @@ import { SecuritySettings } from './security-settings';
     PageHeader,
     AppearanceSettings,
     NetworkSettings,
+    MonitoringSettingsForm,
+    LucideActivity,
     SecuritySettings,
     LucidePalette,
     LucideGlobe,
@@ -34,6 +37,11 @@ import { SecuritySettings } from './security-settings';
       <section class="panel p-6" aria-labelledby="network-title">
         <h2 id="network-title" class="mb-6 flex items-center gap-2.5 panel-title"><svg lucideGlobe [size]="17" class="text-accent"></svg>Rede e acesso</h2>
         <hub-network-settings />
+      </section>
+
+      <section class="panel p-6" aria-labelledby="monitoring-title">
+        <h2 id="monitoring-title" class="mb-6 flex items-center gap-2.5 panel-title"><svg lucideActivity [size]="17" class="text-accent"></svg>Monitoramento do console</h2>
+        <hub-monitoring-settings />
       </section>
 
       <section class="panel p-6" aria-labelledby="security-title">

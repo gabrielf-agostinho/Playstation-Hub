@@ -57,12 +57,29 @@ export interface SystemStatusResponse {
   connectedClients: number;
 }
 
+export type ConsoleState = 'unknown' | 'online' | 'standby' | 'offline' | 'stale';
+export type NetworkReachability = 'unknown' | 'reachable' | 'unreachable';
+
+export interface ConsoleStatus {
+  /** State to display, as computed by the backend when the payload was produced. */
+  state: ConsoleState;
+  lastKnownState: ConsoleState;
+  reachability: NetworkReachability;
+  identityMismatch: boolean;
+  lastCheckedAt: string | null;
+  lastSeenAt: string | null;
+  stateChangedAt: string | null;
+  /** After this instant the evidence is no longer trusted and the state is stale. */
+  expiresAt: string | null;
+}
+
 export interface GameConsole {
   id: string;
   name: string;
   ipAddress: string;
   macAddress: string | null;
   hostId: string | null;
+  status: ConsoleStatus;
   createdAt: string;
   updatedAt: string;
 }
@@ -94,6 +111,17 @@ export interface DiscoverySnapshot {
   consoles: DiscoveredConsole[];
   error: string | null;
 }
+
+export interface MonitoringSettings {
+  enabled: boolean;
+  intervalSeconds: number;
+  minimumIntervalSeconds: number;
+  maximumIntervalSeconds: number;
+  freshnessWindowSeconds: number;
+  updatedAt: string;
+}
+
+export type MonitoringSettingsUpdate = Pick<MonitoringSettings, 'enabled' | 'intervalSeconds'>;
 
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {

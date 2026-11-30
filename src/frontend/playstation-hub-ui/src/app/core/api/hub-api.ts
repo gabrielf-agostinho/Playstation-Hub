@@ -6,6 +6,8 @@ import {
   GameConsole,
   HostSettings,
   HostSettingsUpdate,
+  MonitoringSettings,
+  MonitoringSettingsUpdate,
   Preferences,
   PreferencesUpdate,
   SaveConsole,
@@ -71,6 +73,18 @@ export class HubApi {
 
   deleteConsole(id: string): Observable<void> {
     return this.http.delete<void>(`/api/consoles/${id}`);
+  }
+
+  checkConsole(id: string): Observable<GameConsole> {
+    return this.http.post<GameConsole>(`/api/consoles/${id}/check`, {});
+  }
+
+  getMonitoringSettings(): Observable<MonitoringSettings> {
+    return this.http.get<MonitoringSettings>('/api/settings/monitoring');
+  }
+
+  updateMonitoringSettings(update: MonitoringSettingsUpdate): Observable<MonitoringSettings> {
+    return this.http.put<MonitoringSettings>('/api/settings/monitoring', update);
   }
 
   getDiscovery(): Observable<DiscoverySnapshot> {
