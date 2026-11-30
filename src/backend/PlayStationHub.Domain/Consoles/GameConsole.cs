@@ -26,6 +26,21 @@ public sealed class GameConsole
     /// <summary>The console's DDP <c>host-id</c> (12 uppercase hex digits); optional.</summary>
     public string? HostId { get; private set; }
 
+    public DateTimeOffset? LastCheckedAt { get; private set; }
+
+    public NetworkReachability Reachability { get; private set; }
+
+    /// <summary>State established by the last check, before freshness is considered.</summary>
+    public ConsoleState LastKnownState { get; private set; }
+
+    /// <summary>The console answered with a host-id different from the registered one.</summary>
+    public bool IdentityMismatch { get; private set; }
+
+    /// <summary>Last time this console itself answered the discovery protocol.</summary>
+    public DateTimeOffset? LastSeenAt { get; private set; }
+
+    public DateTimeOffset? StateChangedAt { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -43,11 +58,73 @@ public sealed class GameConsole
 
     public void Update(string name, string ipAddress, string? macAddress, string? hostId, DateTimeOffset now)
     {
+        var ip = ConsoleIdentifiers.NormalizeIpAddress(ipAddress);
+        var id = ConsoleIdentifiers.NormalizeHostId(hostId);
         Name = NormalizeName(name);
-        IpAddress = ConsoleIdentifiers.NormalizeIpAddress(ipAddress);
         MacAddress = ConsoleIdentifiers.NormalizeMacAddress(macAddress);
-        HostId = ConsoleIdentifiers.NormalizeHostId(hostId);
+
+        // Evidence gathered for another address or identity says nothing about the console as now registered.
+        if (ip != IpAddress || id != HostId)
+        {
+            StateChangedAt = LastCheckedAt is null ? StateChangedAt : now;
+            LastCheckedAt = null;
+            Reachability = NetworkReachability.Unknown;
+            LastKnownState = ConsoleState.Unknown;
+            IdentityMismatch = false;
+        }
+
+        IpAddress = ip;
+        HostId = id;
         UpdatedAt = now;
+    }
+
+    /// <summary>Applies the evidence of a check. Returns whether the effective state or reachability changed.</summary>
+    public bool RecordCheck(ConsoleCheck check, TimeSpan freshnessWindow)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+
+        var previousState = StateAt(check.CheckedAt, freshnessWindow);
+        var previousReachability = Reachability;
+
+        var answeredDdp = check.ReportedPowerState is not null;
+        IdentityMismatch = answeredDdp && HostId is not null && check.ReportedHostId is not null && check.ReportedHostId != HostId;
+        Reachability = answeredDdp || check.AnsweredPing == true
+            ? NetworkReachability.Reachable
+            : check.AnsweredPing == false ? NetworkReachability.Unreachable : NetworkReachability.Unknown;
+
+        LastKnownState = (answeredDdp, IdentityMismatch, check.ReportedPowerState, Reachability) switch
+        {
+            (true, true, _, _) => ConsoleState.Unknown,
+            (true, false, ConsolePowerState.On, _) => ConsoleState.Online,
+            (true, false, ConsolePowerState.Standby, _) => ConsoleState.Standby,
+            (false, _, _, NetworkReachability.Unreachable) => ConsoleState.Offline,
+            _ => ConsoleState.Unknown,
+        };
+
+        if (answeredDdp && !IdentityMismatch)
+        {
+            LastSeenAt = check.CheckedAt;
+        }
+
+        LastCheckedAt = check.CheckedAt;
+        var changed = LastKnownState != previousState || Reachability != previousReachability;
+        if (changed)
+        {
+            StateChangedAt = check.CheckedAt;
+        }
+
+        return changed;
+    }
+
+    /// <summary>The state to show at <paramref name="now"/>: the last known one while fresh, otherwise stale.</summary>
+    public ConsoleState StateAt(DateTimeOffset now, TimeSpan freshnessWindow)
+    {
+        if (LastCheckedAt is not { } checkedAt)
+        {
+            return ConsoleState.Unknown;
+        }
+
+        return now - checkedAt > freshnessWindow ? ConsoleState.Stale : LastKnownState;
     }
 
     private static string NormalizeName(string name)
