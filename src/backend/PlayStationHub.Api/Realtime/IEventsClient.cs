@@ -1,4 +1,7 @@
+using PlayStationHub.Application.Consoles;
+using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
+using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
 
 namespace PlayStationHub.Api.Realtime;
@@ -9,6 +12,18 @@ public interface IEventsClient
     Task PreferencesChanged(PreferencesDto preferences);
 
     Task HostSettingsChanged(HostSettingsDto settings);
+
+    Task ConsoleAdded(ConsoleDto console);
+
+    Task ConsoleUpdated(ConsoleDto console);
+
+    Task ConsoleRemoved(Guid consoleId);
+
+    Task ConsoleStatusChanged(ConsoleDto console);
+
+    Task MonitoringSettingsChanged(MonitoringSettingsDto settings);
+
+    Task DiscoveryChanged(DiscoverySnapshot discovery);
 
     Task ConnectedClientsChanged(int count);
 

@@ -23,34 +23,67 @@
             <svg lucideTv [size]="22" class="text-fg-muted"></svg>
           </div>
           <div>
-            <h2 id="console-title" class="text-lg font-semibold text-fg">PlayStation 5</h2>
-            <p class="text-sm text-fg-muted">Nenhum console cadastrado</p>
+            @if (primaryConsole(); as console) {
+              <h2 id="console-title" class="text-lg font-semibold text-fg">{{ console.name }}</h2>
+              <p class="font-mono text-sm text-fg-muted">{{ console.ipAddress }}</p>
+            } @else {
+              <h2 id="console-title" class="text-lg font-semibold text-fg">PlayStation 5</h2>
+              <p class="text-sm text-fg-muted">{{ consoles.loaded() ? 'Nenhum console cadastrado' : 'Consoles indisponíveis' }}</p>
+            }
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <hub-status-pill label="Desconhecido" tone="neutral" />
-          <hub-freshness-badge state="unavailable" />
-        </div>
+        @if (primaryConsole(); as console) {
+          <hub-console-state-badges [status]="console.status" [now]="now()" />
+        } @else {
+          <div class="flex items-center gap-2">
+            <hub-status-pill label="Desconhecido" tone="neutral" />
+            <hub-freshness-badge state="unavailable" />
+          </div>
+        }
       </div>
 
       <dl class="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-4">
-        @for (field of ['Rede', 'Última conexão', 'Última atividade', 'Último jogo']; track field) {
-          <div class="bg-surface px-4 py-3">
-            <dt class="text-xs text-fg-subtle">{{ field }}</dt>
-            <dd class="mt-1 text-sm text-fg-muted">Sem dados</dd>
-          </div>
+        @if (consoleFacts(); as facts) {
+          @for (fact of facts; track fact.label) {
+            <div class="bg-surface px-4 py-3">
+              <dt class="text-xs text-fg-subtle">{{ fact.label }}</dt>
+              <dd class="mt-1 truncate text-sm" [class]="fact.freshness === 'unavailable' ? 'text-fg-muted' : 'text-fg'" [title]="fact.value">{{ fact.value }}</dd>
+              <hub-freshness-badge class="mt-2 inline-flex origin-left scale-90" [state]="fact.freshness" />
+            </div>
+          }
+        } @else {
+          @for (label of ['Rede', 'Última conexão', 'Última atividade', 'Última verificação']; track label) {
+            <div class="bg-surface px-4 py-3">
+              <dt class="text-xs text-fg-subtle">{{ label }}</dt>
+              <dd class="mt-1 text-sm text-fg-muted">Sem dados</dd>
+            </div>
+          }
         }
       </dl>
 
-      <p class="relative mt-5 text-sm text-fg-muted">
-        O cadastro, a descoberta na rede e o monitoramento do console chegam
-        @if (consoleModule(); as module) {
-          na fase {{ module.plannedPhase }}.
-        } @else {
-          em uma próxima versão.
+      @if (primaryConsole(); as console) {
+        <div class="relative mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" class="btn-primary" [disabled]="!!wakeBlocker() || busy() !== null" (click)="wake()">
+            @if (busy() === 'wake') { <svg lucideLoaderCircle [size]="15" class="animate-spin"></svg>Despertando… } @else { <svg lucidePower [size]="15"></svg>Despertar }
+          </button>
+          <button type="button" class="btn-secondary" [disabled]="busy() !== null" (click)="check()">
+            <svg lucideRefreshCw [size]="15" [class.animate-spin]="busy() === 'check'"></svg>Verificar agora
+          </button>
+          <a routerLink="/console" class="btn-ghost">Gerenciar console</a>
+        </div>
+        @if (wakeBlocker(); as reason) {
+          <p class="relative mt-2 text-xs text-fg-subtle">{{ reason }}</p>
         }
-        Até lá, o hub não exibe nenhuma informação sobre o console.
-      </p>
+        @if (actionMessage(); as message) {
+          <p class="alert relative mt-4" [class]="message.ok ? 'alert-info' : 'alert-danger'" role="status">{{ message.text }}</p>
+        }
+      }
+
+      @if (!primaryConsole()) {
+        <p class="relative mt-5 text-sm text-fg-muted">
+          <a routerLink="/console" class="text-accent hover:underline">Cadastre o console</a> para que o hub passe a acompanhá-lo.
+        </p>
+      }
     </section>
 
     <!-- Environment -->

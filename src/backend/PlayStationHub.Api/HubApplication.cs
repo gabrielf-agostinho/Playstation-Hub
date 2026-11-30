@@ -13,6 +13,8 @@ using PlayStationHub.Infrastructure;
 using PlayStationHub.Infrastructure.Hosting;
 using PlayStationHub.Infrastructure.Paths;
 using PlayStationHub.Infrastructure.Persistence;
+using PlayStationHub.Integrations.Chiaki;
+using PlayStationHub.Integrations.PlayStation;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
@@ -108,6 +110,8 @@ public static class HubApplication
     {
         services.AddApplication();
         services.AddInfrastructure(paths);
+        services.AddPlayStationIntegration();
+        services.AddChiakiIntegration();
 
         services.AddSingleton(new ActiveHostSettings(activeHostSettings));
         services.AddSingleton(runtimeInfo);
@@ -127,6 +131,7 @@ public static class HubApplication
             .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(enumConverter));
         services.AddSingleton<ConnectionRegistry>();
         services.AddSingleton<IHubEventPublisher, SignalRHubEventPublisher>();
+        services.AddHostedService<ConsoleMonitorWorker>();
 
         services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(10));
     }
@@ -169,6 +174,9 @@ public static class HubApplication
         app.MapAuthEndpoints();
         app.MapPreferencesEndpoints();
         app.MapHostSettingsEndpoints();
+        app.MapConsoleEndpoints();
+        app.MapMonitoringSettingsEndpoints();
+        app.MapPairingEndpoints();
         app.MapHub<EventsHub>(EventsHub.Path);
 
         app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();

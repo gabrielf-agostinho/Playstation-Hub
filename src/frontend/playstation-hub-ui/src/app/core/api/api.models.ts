@@ -57,6 +57,138 @@ export interface SystemStatusResponse {
   connectedClients: number;
 }
 
+export type ConsoleState = 'unknown' | 'online' | 'standby' | 'offline' | 'stale';
+export type NetworkReachability = 'unknown' | 'reachable' | 'unreachable';
+
+export interface ConsoleStatus {
+  /** State to display, as computed by the backend when the payload was produced. */
+  state: ConsoleState;
+  lastKnownState: ConsoleState;
+  reachability: NetworkReachability;
+  identityMismatch: boolean;
+  lastCheckedAt: string | null;
+  lastSeenAt: string | null;
+  stateChangedAt: string | null;
+  /** After this instant the evidence is no longer trusted and the state is stale. */
+  expiresAt: string | null;
+  /** Title running at the last check (only while online). */
+  runningAppName: string | null;
+  lastActivityName: string | null;
+  lastActivityAt: string | null;
+}
+
+export interface ConsolePairing {
+  source: 'chiakiNg';
+  pairedAt: string;
+}
+
+export interface ChiakiHost {
+  nickname: string | null;
+  macAddress: string | null;
+  isPs5: boolean;
+  hasKeys: boolean;
+  canWake: boolean;
+  matchedConsoleId: string | null;
+  matchedConsoleName: string | null;
+}
+
+export interface ChiakiHosts {
+  found: boolean;
+  location: string | null;
+  hosts: ChiakiHost[];
+}
+
+export interface GameConsole {
+  id: string;
+  name: string;
+  ipAddress: string;
+  macAddress: string | null;
+  hostId: string | null;
+  status: ConsoleStatus;
+  pairing: ConsolePairing | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveConsole {
+  name: string;
+  ipAddress: string;
+  macAddress: string | null;
+  hostId: string | null;
+}
+
+export type ConsolePowerState = 'on' | 'standby';
+export type DiscoveryStatus = 'idle' | 'running' | 'completed' | 'cancelled' | 'failed';
+
+export interface DiscoveredConsole {
+  ipAddress: string;
+  hostId: string | null;
+  hostName: string | null;
+  hostType: string | null;
+  powerState: ConsolePowerState;
+  systemVersion: string | null;
+}
+
+export interface DiscoverySnapshot {
+  status: DiscoveryStatus;
+  startedAt: string | null;
+  finishedAt: string | null;
+  durationSeconds: number;
+  consoles: DiscoveredConsole[];
+  error: string | null;
+}
+
+export interface MonitoringSettings {
+  enabled: boolean;
+  intervalSeconds: number;
+  minimumIntervalSeconds: number;
+  maximumIntervalSeconds: number;
+  freshnessWindowSeconds: number;
+  historyRetentionDays: number;
+  updatedAt: string;
+}
+
+export type MonitoringSettingsUpdate = Pick<MonitoringSettings, 'enabled' | 'intervalSeconds' | 'historyRetentionDays'>;
+
+export type ConnectionEventKind = 'check' | 'stateChanged' | 'wakeRequested' | 'wakeSucceeded' | 'wakeFailed';
+
+export type WakeOutcome = 'succeeded' | 'alreadyOn' | 'timedOut' | 'failed';
+
+export interface WakeResult {
+  outcome: WakeOutcome;
+  message: string;
+  elapsedSeconds: number;
+  console: GameConsole;
+}
+
+export interface ConnectionEvent {
+  id: number;
+  consoleId: string;
+  consoleName: string;
+  occurredAt: string;
+  kind: ConnectionEventKind;
+  state: ConsoleState;
+  previousState: ConsoleState | null;
+  reachability: NetworkReachability;
+  detail: string | null;
+}
+
+export interface ConnectionHistoryPage {
+  items: ConnectionEvent[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface ConnectionHistoryQuery {
+  consoleId?: string | null;
+  from?: string | null;
+  to?: string | null;
+  includeChecks?: boolean;
+  page?: number;
+  pageSize?: number;
+}
+
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {
   title?: string;

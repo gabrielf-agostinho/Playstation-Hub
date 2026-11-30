@@ -29,7 +29,7 @@ operacional numa aplicação local de um único usuário.
 | `Application` | Casos de uso, DTOs, contratos (`I…Repository`, `IHubEventPublisher`, …) | Domain |
 | `Infrastructure` | EF Core/SQLite, repositórios, PBKDF2, certificado TLS, arquivo de configuração, caminhos | Application, Domain |
 | `Api` | Composição, endpoints, autenticação, SignalR, servir o frontend | todos acima |
-| `Integrations.*` | Adaptadores para PS5 e Chiaki-ng (fases 2–3) | Application, Domain |
+| `Integrations.*` | Adaptadores para PS5 e Chiaki-ng (fases 2–3); protocolo do PS5 em [console-protocol.md](console-protocol.md) | Application, Domain |
 | `AI.*` | Agente, ferramentas e políticas (fase 6) | ver `LayerDependencyTests` |
 
 `tests/PlayStationHub.ArchitectureTests` verifica as referências declaradas nos `.csproj` (inclusive
@@ -60,6 +60,11 @@ Hub único em `/hubs/events` (requer sessão). Mensagens servidor → cliente:
 | --- | --- |
 | `PreferencesChanged` | preferências salvas por qualquer dispositivo |
 | `HostSettingsChanged` | configurações de rede salvas |
+| `ConsoleAdded` / `ConsoleUpdated` | console cadastrado ou editado (envia o console) |
+| `ConsoleRemoved` | console removido (envia o id) |
+| `ConsoleStatusChanged` | resultado de cada verificação de conectividade (envia o console com o estado) |
+| `MonitoringSettingsChanged` | configurações de monitoramento salvas |
+| `DiscoveryChanged` | a busca de consoles na rede começou, encontrou um console ou terminou (envia o estado completo da busca) |
 | `ConnectedClientsChanged` | um cliente conecta ou desconecta |
 | `ServerStopping` | o backend está encerrando |
 

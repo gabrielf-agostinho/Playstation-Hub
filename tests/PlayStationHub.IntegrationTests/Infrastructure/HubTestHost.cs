@@ -8,7 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using PlayStationHub.Api;
 using PlayStationHub.Api.Hosting;
 using PlayStationHub.Application.Abstractions;
+using Microsoft.EntityFrameworkCore;
 using PlayStationHub.Infrastructure.Paths;
+using PlayStationHub.Infrastructure.Persistence;
 using PlayStationHub.Infrastructure.Security;
 
 namespace PlayStationHub.IntegrationTests.Infrastructure;
@@ -39,7 +41,7 @@ public sealed class HubTestHost : IAsyncDisposable
 
     public TestServer Server => App.GetTestServer();
 
-    public static async Task<HubTestHost> StartAsync(string? root = null, DesktopSession? desktop = null)
+    public static async Task<HubTestHost> StartAsync(string? root = null, DesktopSession? desktop = null, Action<IServiceCollection>? services = null)
     {
         var ownsDirectory = root is null;
         root ??= Directory.CreateTempSubdirectory("pshub-it-").FullName;
@@ -50,6 +52,10 @@ public sealed class HubTestHost : IAsyncDisposable
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton<IPasswordHasher>(new Pbkdf2PasswordHasher(iterations: 1_000));
             builder.Services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
+            // Tests never touch the real network; individual tests replace the probe to script answers.
+            builder.Services.AddSingleton<IConsoleProbe>(new FakeConsoleProbe());
+            builder.Services.AddSingleton<IConsoleWaker>(new FakeConsoleWaker());
+            services?.Invoke(builder.Services);
         });
 
         await app.StartAsync();
@@ -62,9 +68,20 @@ public sealed class HubTestHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        string? connectionString;
+        using (var scope = App.Services.CreateScope())
+        {
+            connectionString = scope.ServiceProvider.GetRequiredService<HubDbContext>().Database.GetConnectionString();
+        }
+
         await App.StopAsync();
         await App.DisposeAsync();
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+
+        // Only this host's pool: ClearAllPools is process-wide and races with hosts of tests running in parallel.
+        using (var connection = new Microsoft.Data.Sqlite.SqliteConnection(connectionString))
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearPool(connection);
+        }
         if (_ownsDirectory)
         {
             Directory.Delete(Root, recursive: true);

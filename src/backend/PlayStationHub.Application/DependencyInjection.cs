@@ -1,7 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
+using PlayStationHub.Application.Consoles;
+using PlayStationHub.Application.Consoles.Discovery;
+using PlayStationHub.Application.History;
 using PlayStationHub.Application.Hosting;
+using PlayStationHub.Application.Monitoring;
+using PlayStationHub.Application.Pairing;
 using PlayStationHub.Application.Preferences;
 using PlayStationHub.Application.Security;
+using PlayStationHub.Application.Wake;
 using PlayStationHub.Application.SystemStatus;
 
 namespace PlayStationHub.Application;
@@ -15,6 +21,13 @@ public static class DependencyInjection
         services.AddScoped<AdministratorAccountService>();
         services.AddScoped<HostSettingsService>();
         services.AddScoped<SystemStatusService>();
+        services.AddScoped<ConsoleService>();
+        services.AddSingleton<ConsoleDiscoveryService>();
+        services.AddScoped<MonitoringSettingsService>();
+        services.AddScoped<ConsoleMonitorService>();
+        services.AddScoped<ConnectionHistoryService>();
+        services.AddScoped<PairingService>();
+        services.AddScoped<WakeService>();
         return services;
     }
 }

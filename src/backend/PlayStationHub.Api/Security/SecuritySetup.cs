@@ -18,6 +18,7 @@ internal static class SecuritySetup
         services.AddDataProtection()
             .SetApplicationName("PlayStationHub")
             .PersistKeysToFileSystem(new DirectoryInfo(paths.DataProtectionKeys));
+        services.AddSingleton<PlayStationHub.Application.Abstractions.ISecretProtector, DataProtectionSecretProtector>();
 
         services.AddAuthentication(HubClaims.AuthenticationScheme)
             .AddCookie(HubClaims.AuthenticationScheme, options =>

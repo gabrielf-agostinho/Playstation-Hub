@@ -1,11 +1,20 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  ChiakiHosts,
+  WakeResult,
+  ConnectionHistoryPage,
+  ConnectionHistoryQuery,
+  DiscoverySnapshot,
+  GameConsole,
   HostSettings,
   HostSettingsUpdate,
+  MonitoringSettings,
+  MonitoringSettingsUpdate,
   Preferences,
   PreferencesUpdate,
+  SaveConsole,
   SessionState,
   SystemStatusResponse,
 } from './api.models';
@@ -52,5 +61,72 @@ export class HubApi {
 
   getSystemStatus(): Observable<SystemStatusResponse> {
     return this.http.get<SystemStatusResponse>('/api/system/status');
+  }
+
+  listConsoles(): Observable<GameConsole[]> {
+    return this.http.get<GameConsole[]>('/api/consoles');
+  }
+
+  createConsole(console: SaveConsole): Observable<GameConsole> {
+    return this.http.post<GameConsole>('/api/consoles', console);
+  }
+
+  updateConsole(id: string, console: SaveConsole): Observable<GameConsole> {
+    return this.http.put<GameConsole>(`/api/consoles/${id}`, console);
+  }
+
+  deleteConsole(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/consoles/${id}`);
+  }
+
+  checkConsole(id: string): Observable<GameConsole> {
+    return this.http.post<GameConsole>(`/api/consoles/${id}/check`, {});
+  }
+
+  getConnectionHistory(query: ConnectionHistoryQuery): Observable<ConnectionHistoryPage> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, String(value));
+      }
+    }
+    return this.http.get<ConnectionHistoryPage>('/api/consoles/history', { params });
+  }
+
+  /** Without content, the hub reads Chiaki-ng's settings on its own computer. */
+  listChiakiHosts(content: string | null): Observable<ChiakiHosts> {
+    return this.http.post<ChiakiHosts>('/api/consoles/pairing/chiaki/hosts', { content });
+  }
+
+  importChiakiPairing(consoleId: string, macAddress: string, content: string | null): Observable<GameConsole> {
+    return this.http.post<GameConsole>(`/api/consoles/${consoleId}/pairing/chiaki`, { macAddress, content });
+  }
+
+  wakeConsole(consoleId: string): Observable<WakeResult> {
+    return this.http.post<WakeResult>(`/api/consoles/${consoleId}/wake`, {});
+  }
+
+  removePairing(consoleId: string): Observable<GameConsole> {
+    return this.http.delete<GameConsole>(`/api/consoles/${consoleId}/pairing`);
+  }
+
+  getMonitoringSettings(): Observable<MonitoringSettings> {
+    return this.http.get<MonitoringSettings>('/api/settings/monitoring');
+  }
+
+  updateMonitoringSettings(update: MonitoringSettingsUpdate): Observable<MonitoringSettings> {
+    return this.http.put<MonitoringSettings>('/api/settings/monitoring', update);
+  }
+
+  getDiscovery(): Observable<DiscoverySnapshot> {
+    return this.http.get<DiscoverySnapshot>('/api/consoles/discovery');
+  }
+
+  startDiscovery(): Observable<DiscoverySnapshot> {
+    return this.http.post<DiscoverySnapshot>('/api/consoles/discovery', {});
+  }
+
+  cancelDiscovery(): Observable<void> {
+    return this.http.delete<void>('/api/consoles/discovery');
   }
 }

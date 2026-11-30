@@ -31,6 +31,9 @@ public sealed class HubClient : IDisposable
     public Task<HttpResponseMessage> PutJsonAsync<T>(string path, T body) =>
         Http.PutAsJsonAsync(path, body, TestContext.Current.CancellationToken);
 
+    public Task<HttpResponseMessage> DeleteAsync(string path) =>
+        Http.DeleteAsync(path, TestContext.Current.CancellationToken);
+
     public Task<HttpResponseMessage> GetAsync(string path) =>
         Http.GetAsync(path, TestContext.Current.CancellationToken);
 

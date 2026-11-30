@@ -9,10 +9,12 @@ compartilham a mesma aplicação Angular:
 - **Desktop**: aplicativo Tauri 2 que inicia, monitora e encerra o backend .NET.
 - **Web**: o backend serve a interface e pode ser acessado por outros dispositivos da rede local.
 
-> **Estado atual: fase 1 (fundação).** Backend, persistência, autenticação, tempo real, layout,
-> navegação, configurações e shell desktop estão implementados. Os módulos Console, Games, Remote Play,
-> Achievements, Automation e AI Assistant ainda **não** existem no backend; a interface os identifica
-> como "planejados" e não exibe dados sobre eles.
+> **Estado atual: fase 2 (gerenciamento do console) implementada, em revisão.** A fundação (backend, persistência,
+> autenticação, tempo real, layout, configurações e shell desktop) está pronta, e o cadastro de consoles
+> (manual ou pela descoberta na rede local), a verificação de conectividade e o monitoramento de estado
+> o histórico de conexões, o pareamento (importado do Chiaki-ng) e o wake já funcionam.
+> Os módulos Games, Remote Play, Achievements, Automation e AI Assistant ainda **não** existem no
+> backend; a interface os identifica como "planejados" e não exibe dados sobre eles.
 
 ## Requisitos
 
