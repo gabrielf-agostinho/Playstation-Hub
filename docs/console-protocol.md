@@ -138,3 +138,28 @@ investigação #10.
 
 - Chiaki-ng — `lib/src/discovery.c` e `lib/src/regist.c`: <https://github.com/streetpea/chiaki-ng>
 - pyremoteplay — `pyremoteplay/ddp.py`: <https://github.com/ktnrg45/pyremoteplay>
+
+## Implementação no hub
+
+- **Descoberta (#3):** `SRCH` para o broadcast de cada interface IPv4 ativa e para `255.255.255.255`,
+  repetido 3 vezes numa janela de 6 s. Um console que responde por mais de uma interface aparece uma
+  vez (deduplicado por `host-id`).
+- **Verificação (#4):** `SRCH` em unicast para o IP cadastrado (até 3 tentativas de 1 s). Só conta a
+  resposta vinda daquele IP. Se o console não responder, um ping ICMP diz se *algo* responde no
+  endereço; se o processo não tiver permissão para ICMP, a acessibilidade fica "não determinada".
+- **Estado (#5):**
+
+  | Evidência | Rede | Estado |
+  | --- | --- | --- |
+  | DDP `200` com o `host-id` esperado | acessível | Online |
+  | DDP `620` com o `host-id` esperado | acessível | Em repouso |
+  | DDP com outro `host-id` | acessível | Desconhecido (alerta de identidade) |
+  | sem DDP, ping respondido | acessível | Desconhecido |
+  | sem DDP, ping sem resposta | inacessível | Offline ("Sem resposta") |
+  | sem DDP, ping indisponível | não determinada | Desconhecido |
+  | última verificação mais antiga que a janela de validade | — | Desatualizado |
+
+  A janela de validade é o dobro do intervalo de monitoramento, com mínimo de 60 s. Alterar o IP ou o
+  `host-id` de um console descarta a evidência anterior.
+- **Monitoramento periódico:** intervalo configurável (15 s a 1 h, padrão 30 s); só roda enquanto há
+  algum cliente conectado ao canal em tempo real. Sem clientes, nada é verificado e o estado expira.
