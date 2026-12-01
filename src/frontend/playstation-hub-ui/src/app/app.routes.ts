@@ -1,8 +1,6 @@
 import { Routes } from '@angular/router';
 import {
   LucideBot,
-  LucideGamepad2,
-  LucideTrophy,
   LucideWorkflow,
 } from '@lucide/angular';
 import { authGuard, guestGuard, setupGuard } from './core/auth/auth.guards';
@@ -44,25 +42,21 @@ export const routes: Routes = [
         title: 'Console · PlayStation Hub',
         loadComponent: () => import('./features/console/console-page').then((m) => m.ConsolePage),
       },
-      placeholder('games', 'Games', {
-        moduleKey: 'games',
-        title: 'Games',
-        description: 'Biblioteca de jogos, tempo de jogo e histórico de utilização.',
-        icon: LucideGamepad2,
-        capabilities: ['Biblioteca com busca e filtros', 'Cadastro manual de jogos', 'Tempo de jogo', 'Histórico de utilização'],
-      }),
+      {
+        path: 'games',
+        title: 'Games · PlayStation Hub',
+        loadComponent: () => import('./features/games/games-page').then((m) => m.GamesPage),
+      },
       {
         path: 'remote-play',
         title: 'Remote Play · PlayStation Hub',
         loadComponent: () => import('./features/remote-play/remote-play-page').then((m) => m.RemotePlayPage),
       },
-      placeholder('achievements', 'Achievements', {
-        moduleKey: 'achievements',
-        title: 'Achievements',
-        description: 'Troféus e progresso sincronizados da PlayStation Network.',
-        icon: LucideTrophy,
-        capabilities: ['Troféus por jogo', 'Raridade e progresso', 'Conquistas recentes', 'Estatísticas de conclusão'],
-      }),
+      {
+        path: 'achievements',
+        title: 'Achievements · PlayStation Hub',
+        loadComponent: () => import('./features/achievements/achievements-page').then((m) => m.AchievementsPage),
+      },
       placeholder('automation', 'Automation', {
         moduleKey: 'automation',
         title: 'Automation',

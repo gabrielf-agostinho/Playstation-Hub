@@ -12,6 +12,7 @@
     <Project Path="src/backend/PlayStationHub.Infrastructure/PlayStationHub.Infrastructure.csproj" />
     <Project Path="src/backend/PlayStationHub.Integrations.Chiaki/PlayStationHub.Integrations.Chiaki.csproj" />
     <Project Path="src/backend/PlayStationHub.Integrations.PlayStation/PlayStationHub.Integrations.PlayStation.csproj" />
+    <Project Path="src/backend/PlayStationHub.Integrations.Psn/PlayStationHub.Integrations.Psn.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PlayStationHub.ArchitectureTests/PlayStationHub.ArchitectureTests.csproj" />

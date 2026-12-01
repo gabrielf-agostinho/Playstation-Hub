@@ -3,7 +3,9 @@ using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
+using PlayStationHub.Application.Sync;
 
 namespace PlayStationHub.Api.Realtime;
 
@@ -27,6 +29,14 @@ public interface IEventsClient
     Task RemotePlaySessionChanged(RemotePlaySessionDto session);
 
     Task RemotePlaySettingsChanged(RemotePlaySettingsDto settings);
+
+    Task PsnAccountChanged(PsnAccountDto? account);
+
+    Task GamesChanged();
+
+    Task PsnSyncChanged(PsnSyncSnapshot sync);
+
+    Task TrophiesChanged();
 
     Task DiscoveryChanged(DiscoverySnapshot discovery);
 

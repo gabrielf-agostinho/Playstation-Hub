@@ -93,3 +93,13 @@ Logs nunca registram senhas, tokens ou cookies.
 protegidas apenas pelas permissões do usuário. Credenciais de serviços externos (PSN, provedores de
 IA), previstas para as próximas fases, serão guardadas no cofre do sistema operacional (Secret
 Service/libsecret no Linux, DPAPI no Windows), nunca em texto puro.
+
+## Cofre de segredos
+
+Credenciais (como o token de renovação da PSN) ficam no **cofre do sistema operacional** — no Linux, o
+Secret Service (GNOME Keyring, KWallet), acessado pela `libsecret`. Quando o cofre não está disponível
+(servidor sem sessão gráfica, `libsecret` ausente), o hub usa um **arquivo cifrado** em
+`<dados>/secrets.json` (permissão `0600`, cifrado com as chaves de Data Protection do hub) e avisa na tela
+da PSN. Esse fallback é mais fraco: quem ler o arquivo **e** o diretório de chaves consegue decifrá-lo.
+
+Para usar o arquivo mesmo com cofre disponível, defina a variável de ambiente `Secrets__Store=file`.

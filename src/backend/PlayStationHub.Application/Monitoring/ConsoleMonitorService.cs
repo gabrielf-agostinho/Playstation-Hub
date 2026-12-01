@@ -12,6 +12,7 @@ public sealed class ConsoleMonitorService(
     MonitoringSettingsService settings,
     IConsoleProbe probe,
     IConnectionHistoryRepository history,
+    Games.PlayActivityRecorder playActivity,
     IUnitOfWork unitOfWork,
     IHubEventPublisher eventPublisher,
     TimeProvider timeProvider,
@@ -50,6 +51,7 @@ public sealed class ConsoleMonitorService(
             history.Add(ConnectionEvent.ForStateChange(console, previousState, now));
         }
 
+        await playActivity.ObserveAsync(console, cancellationToken).ConfigureAwait(false);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         if (changed)

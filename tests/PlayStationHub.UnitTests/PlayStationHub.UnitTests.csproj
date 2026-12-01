@@ -6,6 +6,7 @@
     <ProjectReference Include="..\..\src\backend\PlayStationHub.Infrastructure\PlayStationHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\backend\PlayStationHub.Integrations.Chiaki\PlayStationHub.Integrations.Chiaki.csproj" />
     <ProjectReference Include="..\..\src\backend\PlayStationHub.Integrations.PlayStation\PlayStationHub.Integrations.PlayStation.csproj" />
+    <ProjectReference Include="..\..\src\backend\PlayStationHub.Integrations.Psn\PlayStationHub.Integrations.Psn.csproj" />
   </ItemGroup>
 
 </Project>

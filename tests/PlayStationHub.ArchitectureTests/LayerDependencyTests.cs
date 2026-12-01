@@ -16,6 +16,7 @@ public sealed class LayerDependencyTests
         ["PlayStationHub.Infrastructure"] = ["PlayStationHub.Application", "PlayStationHub.Domain"],
         ["PlayStationHub.Integrations.PlayStation"] = ["PlayStationHub.Application", "PlayStationHub.Domain"],
         ["PlayStationHub.Integrations.Chiaki"] = ["PlayStationHub.Application", "PlayStationHub.Domain"],
+        ["PlayStationHub.Integrations.Psn"] = ["PlayStationHub.Application", "PlayStationHub.Domain"],
         ["PlayStationHub.AI.Domain"] = ["PlayStationHub.Domain"],
         ["PlayStationHub.AI.Policies"] = ["PlayStationHub.AI.Domain", "PlayStationHub.Domain"],
         ["PlayStationHub.AI.Application"] = ["PlayStationHub.AI.Domain", "PlayStationHub.AI.Policies", "PlayStationHub.Application", "PlayStationHub.Domain"],

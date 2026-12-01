@@ -50,12 +50,16 @@ public sealed class HubTestHost : IAsyncDisposable
         var app = await HubApplication.BuildAsync([], paths, desktop, builder =>
         {
             builder.WebHost.UseTestServer();
+
+            // Never touch the developer's keyring from tests.
+            builder.Configuration["Secrets:Store"] = "file";
             builder.Services.AddSingleton<IPasswordHasher>(new Pbkdf2PasswordHasher(iterations: 1_000));
             builder.Services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
             // Tests never touch the real network; individual tests replace the probe to script answers.
             builder.Services.AddSingleton<IConsoleProbe>(new FakeConsoleProbe());
             builder.Services.AddSingleton<IConsoleWaker>(new FakeConsoleWaker());
             builder.Services.AddSingleton<IRemotePlayClient>(new FakeRemotePlayClient());
+            builder.Services.AddSingleton<IPsnClient>(new FakePsnClient());
             builder.Services.AddSingleton<IChiakiInstallationDetector>(new FakeChiakiInstallationDetector(null));
 
             // Chiaki-ng's settings are read from the test directory, never from the developer's home.

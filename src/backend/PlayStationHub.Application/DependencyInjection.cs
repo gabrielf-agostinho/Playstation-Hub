@@ -7,9 +7,13 @@ using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Pairing;
 using PlayStationHub.Application.Events;
+using PlayStationHub.Application.Games;
 using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
 using PlayStationHub.Application.Security;
+using PlayStationHub.Application.Sync;
+using PlayStationHub.Application.Trophies;
 using PlayStationHub.Application.Wake;
 using PlayStationHub.Application.SystemStatus;
 
@@ -37,6 +41,14 @@ public static class DependencyInjection
         services.AddScoped<RemotePlayStatusService>();
         services.AddScoped<RemotePlayHistoryService>();
         services.AddSingleton<RemotePlaySessionManager>();
+        services.AddSingleton<PsnTokenProvider>();
+        services.AddScoped<PsnAccountService>();
+        services.AddScoped<GameService>();
+        services.AddScoped<PlayActivityRecorder>();
+        services.AddSingleton<PsnSyncService>();
+        services.AddScoped<IPsnSyncStep, PsnLibrarySyncStep>();
+        services.AddScoped<IPsnSyncStep, PsnTrophySyncStep>();
+        services.AddScoped<TrophyService>();
         return services;
     }
 }
