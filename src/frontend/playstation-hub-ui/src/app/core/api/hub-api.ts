@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   ChiakiHosts,
+  Game,
+  GamePage,
+  GameQuery,
+  SaveGame,
   PsnAccount,
   PsnStatus,
   RemotePlaySession,
@@ -151,6 +155,34 @@ export class HubApi {
 
   disconnectPsn(): Observable<void> {
     return this.http.delete<void>('/api/psn/account');
+  }
+
+  listGames(query: GameQuery): Observable<GamePage> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, String(value));
+      }
+    }
+    return this.http.get<GamePage>('/api/games', { params });
+  }
+
+  addGame(game: SaveGame): Observable<Game> {
+    return this.http.post<Game>('/api/games', game);
+  }
+
+  updateGame(id: string, game: SaveGame): Observable<Game> {
+    return this.http.put<Game>(`/api/games/${id}`, game);
+  }
+
+  deleteGame(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/games/${id}`);
+  }
+
+  uploadGameCover(id: string, file: File): Observable<Game> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.put<Game>(`/api/games/${id}/cover`, form);
   }
 
   getMonitoringSettings(): Observable<MonitoringSettings> {

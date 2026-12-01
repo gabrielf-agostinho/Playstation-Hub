@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import {
   LucideBot,
-  LucideGamepad2,
   LucideTrophy,
   LucideWorkflow,
 } from '@lucide/angular';
@@ -44,13 +43,11 @@ export const routes: Routes = [
         title: 'Console · PlayStation Hub',
         loadComponent: () => import('./features/console/console-page').then((m) => m.ConsolePage),
       },
-      placeholder('games', 'Games', {
-        moduleKey: 'games',
-        title: 'Games',
-        description: 'Biblioteca de jogos, tempo de jogo e histórico de utilização.',
-        icon: LucideGamepad2,
-        capabilities: ['Biblioteca com busca e filtros', 'Cadastro manual de jogos', 'Tempo de jogo', 'Histórico de utilização'],
-      }),
+      {
+        path: 'games',
+        title: 'Games · PlayStation Hub',
+        loadComponent: () => import('./features/games/games-page').then((m) => m.GamesPage),
+      },
       {
         path: 'remote-play',
         title: 'Remote Play · PlayStation Hub',

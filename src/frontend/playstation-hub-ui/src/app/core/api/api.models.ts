@@ -281,6 +281,40 @@ export interface PsnStatus {
   secretStorage: string;
 }
 
+export type GamePlatform = 'ps5' | 'ps4' | 'ps3' | 'psVita' | 'pc' | 'other';
+export type GameSort = 'title' | 'recentlyAdded';
+
+export interface Game {
+  id: string;
+  title: string;
+  titleId: string | null;
+  platform: GamePlatform;
+  category: string | null;
+  coverImageId: string | null;
+  source: 'manual' | 'psn';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GamePage {
+  items: Game[];
+  page: number;
+  pageSize: number;
+  total: number;
+  categories: string[];
+}
+
+export interface GameQuery {
+  search?: string;
+  platform?: GamePlatform | null;
+  category?: string | null;
+  sort?: GameSort;
+  page?: number;
+  pageSize?: number;
+}
+
+export type SaveGame = Pick<Game, 'title' | 'titleId' | 'platform' | 'category'>;
+
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {
   title?: string;
