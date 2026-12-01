@@ -28,6 +28,11 @@ public static class DependencyInjection
         services.AddScoped<IAdministratorCredentialRepository, AdministratorCredentialRepository>();
         services.AddScoped<IDatabaseStatusProbe, DatabaseStatusProbe>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.AddSingleton<ISecretStore>(provider => SecretStoreFactory.Create(
+            provider.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>()[SecretStoreFactory.ConfigurationKey],
+            paths,
+            provider.GetRequiredService<ISecretProtector>(),
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>().CreateLogger("Secrets")));
         services.AddSingleton<IHostSettingsStore>(new JsonHostSettingsStore(paths.HostSettingsFile));
         return services;
     }

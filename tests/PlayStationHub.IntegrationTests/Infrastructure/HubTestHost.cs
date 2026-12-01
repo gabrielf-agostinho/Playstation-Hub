@@ -50,6 +50,9 @@ public sealed class HubTestHost : IAsyncDisposable
         var app = await HubApplication.BuildAsync([], paths, desktop, builder =>
         {
             builder.WebHost.UseTestServer();
+
+            // Never touch the developer's keyring from tests.
+            builder.Configuration["Secrets:Store"] = "file";
             builder.Services.AddSingleton<IPasswordHasher>(new Pbkdf2PasswordHasher(iterations: 1_000));
             builder.Services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
             // Tests never touch the real network; individual tests replace the probe to script answers.
