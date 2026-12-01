@@ -18,7 +18,8 @@ import {
   LucideTv,
   LucideUsers,
 } from '@lucide/angular';
-import { HostSettings, ModuleStatus, SystemStatusResponse } from '../../core/api/api.models';
+import { HostSettings, ModuleStatus, SystemStatusResponse, TrophySummary } from '../../core/api/api.models';
+import { TrophyBadge } from '../../shared/trophies/trophy-badge';
 import { HubApi } from '../../core/api/hub-api';
 import { ConsoleStore } from '../../core/consoles/console.store';
 import { describeError } from '../../core/api/problem';
@@ -42,6 +43,7 @@ const integrationKeys = ['console', 'remote-play', 'psn', 'automation', 'assista
     StatusPill,
     FreshnessBadge,
     ConsoleStateBadges,
+    TrophyBadge,
     LucideServer,
     LucideDatabase,
     LucideRadio,
@@ -66,6 +68,8 @@ export class Dashboard {
   protected readonly consoles = inject(ConsoleStore);
 
   protected readonly status = signal<SystemStatusResponse | null>(null);
+  /** Null until loaded or when trophies cannot be read; the card then explains how to get them. */
+  protected readonly trophies = signal<TrophySummary | null>(null);
   protected readonly host = signal<HostSettings | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly now = signal(Date.now());
@@ -177,6 +181,7 @@ export class Dashboard {
   constructor() {
     this.realtime.connected.pipe(takeUntilDestroyed()).subscribe(() => void this.refresh());
     this.realtime.hostSettingsChanged.pipe(takeUntilDestroyed()).subscribe((settings) => this.host.set(settings));
+    this.realtime.trophiesChanged.pipe(takeUntilDestroyed()).subscribe(() => void this.refresh());
 
     const timer = setInterval(() => this.now.set(Date.now()), 5_000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
@@ -184,9 +189,17 @@ export class Dashboard {
     void this.refresh();
   }
 
+  protected ago(iso: string): string {
+    return formatRelative(iso, this.now());
+  }
+
   protected async refresh(): Promise<void> {
-    // The console card reports its own unavailability; it must not hide the system status.
+    // The console and trophy cards report their own unavailability; they must not hide the system status.
     void this.consoles.load().catch(() => undefined);
+    void firstValueFrom(this.api.getTrophySummary()).then(
+      (summary) => this.trophies.set(summary),
+      () => this.trophies.set(null),
+    );
     try {
       const [status, host] = await Promise.all([
         firstValueFrom(this.api.getSystemStatus()),

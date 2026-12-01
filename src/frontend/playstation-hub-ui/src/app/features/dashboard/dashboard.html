@@ -141,7 +141,37 @@
     </section>
   </div>
 
-  <div class="grid gap-6 lg:grid-cols-2">
+  <div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+    <!-- Recent trophies -->
+    <section class="panel p-6" aria-labelledby="trophies-title">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="trophies-title" class="panel-title">Troféus recentes</h2>
+        <a routerLink="/achievements" class="text-xs text-accent hover:underline">Ver todos</a>
+      </div>
+      @if (trophies(); as summary) {
+        @if (summary.recent.length > 0) {
+          <ul class="mt-4 space-y-3">
+            @for (item of summary.recent.slice(0, 5); track item.trophy.id) {
+              <li class="flex items-start gap-3">
+                <hub-trophy-badge [type]="item.trophy.type" [size]="18" />
+                <div class="min-w-0">
+                  <p class="truncate text-sm text-fg">{{ item.trophy.name }}</p>
+                  <p class="truncate text-xs text-fg-subtle">{{ item.titleName }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+          @if (summary.lastSyncAt) {
+            <p class="mt-4 text-xs text-fg-subtle">Sincronizado {{ ago(summary.lastSyncAt) }}.</p>
+          }
+        } @else {
+          <p class="mt-4 text-sm text-fg-muted">Nenhum troféu sincronizado. <a routerLink="/settings" class="text-accent hover:underline">Conecte a PSN</a> e sincronize.</p>
+        }
+      } @else {
+        <p class="mt-4 text-sm text-fg-subtle">Troféus indisponíveis.</p>
+      }
+    </section>
+
     <!-- Integrations -->
     <section class="panel p-6" aria-labelledby="integrations-title">
       <h2 id="integrations-title" class="panel-title">Integrações</h2>
@@ -165,7 +195,7 @@
     <!-- Shortcuts -->
     <section class="panel p-6" aria-labelledby="shortcuts-title">
       <h2 id="shortcuts-title" class="panel-title">Atalhos</h2>
-      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         <a routerLink="/settings" class="shortcut group">
           <svg lucideSettings [size]="20" class="text-accent"></svg>
           <span class="flex-1">
