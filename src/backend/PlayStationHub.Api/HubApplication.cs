@@ -132,6 +132,7 @@ public static class HubApplication
         services.AddSingleton<ConnectionRegistry>();
         services.AddSingleton<IHubEventPublisher, SignalRHubEventPublisher>();
         services.AddHostedService<ConsoleMonitorWorker>();
+        services.AddHostedService<RemotePlayLifecycle>();
 
         services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(10));
     }
@@ -177,6 +178,7 @@ public static class HubApplication
         app.MapConsoleEndpoints();
         app.MapMonitoringSettingsEndpoints();
         app.MapPairingEndpoints();
+        app.MapRemotePlayEndpoints();
         app.MapHub<EventsHub>(EventsHub.Path);
 
         app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();

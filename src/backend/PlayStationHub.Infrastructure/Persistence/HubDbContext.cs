@@ -4,6 +4,7 @@ using PlayStationHub.Domain.Consoles;
 using PlayStationHub.Domain.History;
 using PlayStationHub.Domain.Monitoring;
 using PlayStationHub.Domain.Preferences;
+using PlayStationHub.Domain.RemotePlay;
 using PlayStationHub.Domain.Security;
 
 namespace PlayStationHub.Infrastructure.Persistence;
@@ -19,6 +20,10 @@ public sealed class HubDbContext(DbContextOptions<HubDbContext> options) : DbCon
     public DbSet<MonitoringSettings> MonitoringSettings => Set<MonitoringSettings>();
 
     public DbSet<ConnectionEvent> ConnectionEvents => Set<ConnectionEvent>();
+
+    public DbSet<RemotePlaySettings> RemotePlaySettings => Set<RemotePlaySettings>();
+
+    public DbSet<RemotePlaySession> RemotePlaySessions => Set<RemotePlaySession>();
 
     Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken) => SaveChangesAsync(cancellationToken);
 
