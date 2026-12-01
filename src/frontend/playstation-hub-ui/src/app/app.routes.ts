@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import {
   LucideBot,
   LucideGamepad2,
-  LucideMonitorPlay,
   LucideTrophy,
   LucideWorkflow,
 } from '@lucide/angular';
@@ -52,13 +51,11 @@ export const routes: Routes = [
         icon: LucideGamepad2,
         capabilities: ['Biblioteca com busca e filtros', 'Cadastro manual de jogos', 'Tempo de jogo', 'Histórico de utilização'],
       }),
-      placeholder('remote-play', 'Remote Play', {
-        moduleKey: 'remote-play',
-        title: 'Remote Play',
-        description: 'Sessões de Remote Play controladas pelo hub por meio do Chiaki-ng.',
-        icon: LucideMonitorPlay,
-        capabilities: ['Detecção do Chiaki-ng', 'Pareamento', 'Iniciar e encerrar sessões', 'Histórico de sessões'],
-      }),
+      {
+        path: 'remote-play',
+        title: 'Remote Play · PlayStation Hub',
+        loadComponent: () => import('./features/remote-play/remote-play-page').then((m) => m.RemotePlayPage),
+      },
       placeholder('achievements', 'Achievements', {
         moduleKey: 'achievements',
         title: 'Achievements',

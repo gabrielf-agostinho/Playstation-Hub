@@ -3,6 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   ChiakiHosts,
+  RemotePlaySession,
+  RemotePlaySessionPage,
+  RemotePlaySettings,
+  RemotePlaySettingsUpdate,
+  RemotePlayStatus,
   WakeResult,
   ConnectionHistoryPage,
   ConnectionHistoryQuery,
@@ -108,6 +113,26 @@ export class HubApi {
 
   removePairing(consoleId: string): Observable<GameConsole> {
     return this.http.delete<GameConsole>(`/api/consoles/${consoleId}/pairing`);
+  }
+
+  getRemotePlayStatus(): Observable<RemotePlayStatus> {
+    return this.http.get<RemotePlayStatus>('/api/remote-play/status');
+  }
+
+  startRemotePlay(consoleId: string): Observable<RemotePlaySession> {
+    return this.http.post<RemotePlaySession>('/api/remote-play/sessions', { consoleId });
+  }
+
+  stopRemotePlay(sessionId: string): Observable<void> {
+    return this.http.post<void>(`/api/remote-play/sessions/${sessionId}/stop`, {});
+  }
+
+  listRemotePlaySessions(page: number, pageSize: number): Observable<RemotePlaySessionPage> {
+    return this.http.get<RemotePlaySessionPage>('/api/remote-play/sessions', { params: { page, pageSize } });
+  }
+
+  updateRemotePlaySettings(update: RemotePlaySettingsUpdate): Observable<RemotePlaySettings> {
+    return this.http.put<RemotePlaySettings>('/api/settings/remote-play', update);
   }
 
   getMonitoringSettings(): Observable<MonitoringSettings> {
