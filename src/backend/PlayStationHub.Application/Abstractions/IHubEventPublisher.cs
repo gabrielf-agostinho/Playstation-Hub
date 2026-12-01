@@ -33,5 +33,8 @@ public interface IHubEventPublisher
     /// <param name="account">Null when the account was disconnected.</param>
     Task PsnAccountChangedAsync(PsnAccountDto? account, CancellationToken cancellationToken);
 
+    /// <summary>The game library changed; clients reload the view they are showing.</summary>
+    Task GamesChangedAsync(CancellationToken cancellationToken);
+
     Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken);
 }

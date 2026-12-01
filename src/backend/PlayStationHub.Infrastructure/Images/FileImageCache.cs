@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using PlayStationHub.Application.Abstractions;
+using PlayStationHub.Application.Common;
 
 namespace PlayStationHub.Infrastructure.Images;
 
@@ -74,6 +75,48 @@ internal sealed partial class FileImageCache(string directory, HttpClient http, 
             return null;
         }
     }
+
+    public async Task<string> StoreAsync(Stream content, string contentType, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await content.ReadAsync(chunk, cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            if (buffer.Length + read > MaxBytes)
+            {
+                throw new RequestValidationException("File", $"A imagem deve ter no máximo {MaxBytes / (1024 * 1024)} MB.");
+            }
+
+            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+        }
+
+        // The declared type comes from the client; the bytes decide what the file really is.
+        var bytes = buffer.ToArray();
+        var extension = Sniff(bytes) ?? throw new RequestValidationException("File", "Envie uma imagem PNG, JPEG, WebP ou GIF.");
+        var id = $"{Convert.ToHexStringLower(SHA256.HashData(bytes))[..32]}.{extension}";
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, id);
+        if (!File.Exists(path))
+        {
+            var temporary = path + ".tmp";
+            await File.WriteAllBytesAsync(temporary, bytes, cancellationToken).ConfigureAwait(false);
+            File.Move(temporary, path, overwrite: true);
+        }
+
+        logger.LogDebug("Stored uploaded image {ImageId} (declared {ContentType})", id, contentType);
+        return id;
+    }
+
+    internal static string? Sniff(ReadOnlySpan<byte> bytes) => bytes switch
+    {
+        [0x89, 0x50, 0x4E, 0x47, ..] => "png",
+        [0xFF, 0xD8, 0xFF, ..] => "jpg",
+        [0x47, 0x49, 0x46, 0x38, ..] => "gif",
+        [0x52, 0x49, 0x46, 0x46, _, _, _, _, 0x57, 0x45, 0x42, 0x50, ..] => "webp",
+        _ => null,
+    };
 
     public (Stream Content, string ContentType)? Open(string imageId)
     {

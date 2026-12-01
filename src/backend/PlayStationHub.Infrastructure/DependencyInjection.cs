@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IRemotePlaySettingsRepository, RemotePlaySettingsRepository>();
         services.AddScoped<IRemotePlaySessionRepository, RemotePlaySessionRepository>();
         services.AddScoped<IPsnAccountRepository, PsnAccountRepository>();
+        services.AddScoped<IGameRepository, GameRepository>();
         services.AddSingleton<IImageCache>(provider => new Images.FileImageCache(
             Path.Combine(paths.Cache, "images"),
             new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(20) },

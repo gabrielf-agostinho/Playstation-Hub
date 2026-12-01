@@ -42,6 +42,9 @@ internal sealed class SignalRHubEventPublisher(IHubContext<EventsHub, IEventsCli
     public Task PsnAccountChangedAsync(PsnAccountDto? account, CancellationToken cancellationToken) =>
         hubContext.Clients.All.PsnAccountChanged(account);
 
+    public Task GamesChangedAsync(CancellationToken cancellationToken) =>
+        hubContext.Clients.All.GamesChanged();
+
     public Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken) =>
         hubContext.Clients.All.DiscoveryChanged(discovery);
 }

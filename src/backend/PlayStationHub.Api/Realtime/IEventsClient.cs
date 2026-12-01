@@ -31,6 +31,8 @@ public interface IEventsClient
 
     Task PsnAccountChanged(PsnAccountDto? account);
 
+    Task GamesChanged();
+
     Task DiscoveryChanged(DiscoverySnapshot discovery);
 
     Task ConnectedClientsChanged(int count);

@@ -145,5 +145,7 @@ public sealed class ConsoleDiscoveryServiceTests
         public Task RemotePlaySettingsChangedAsync(RemotePlaySettingsDto settings, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task PsnAccountChangedAsync(PsnAccountDto? account, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task GamesChangedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

@@ -7,6 +7,7 @@ using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Pairing;
 using PlayStationHub.Application.Events;
+using PlayStationHub.Application.Games;
 using PlayStationHub.Application.Preferences;
 using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddSingleton<RemotePlaySessionManager>();
         services.AddSingleton<PsnTokenProvider>();
         services.AddScoped<PsnAccountService>();
+        services.AddScoped<GameService>();
         return services;
     }
 }

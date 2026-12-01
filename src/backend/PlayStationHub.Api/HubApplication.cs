@@ -182,6 +182,7 @@ public static class HubApplication
         app.MapPairingEndpoints();
         app.MapRemotePlayEndpoints();
         app.MapPsnEndpoints();
+        app.MapGameEndpoints();
         app.MapHub<EventsHub>(EventsHub.Path);
 
         app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
