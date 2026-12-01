@@ -7,6 +7,7 @@ import {
   HostSettings,
   MonitoringSettings,
   Preferences,
+  PsnAccount,
   RemotePlaySession,
   RemotePlaySettings,
 } from '../api/api.models';
@@ -41,6 +42,8 @@ export class RealtimeService implements OnDestroy {
   readonly monitoringSettingsChanged = new Subject<MonitoringSettings>();
   readonly remotePlaySessionChanged = new Subject<RemotePlaySession>();
   readonly remotePlaySettingsChanged = new Subject<RemotePlaySettings>();
+  /** Emits null when the account is disconnected. */
+  readonly psnAccountChanged = new Subject<PsnAccount | null>();
   /** Emits after every (re)connection so consumers can refetch state they may have missed. */
   readonly connected = new Subject<void>();
 
@@ -84,6 +87,7 @@ export class RealtimeService implements OnDestroy {
     connection.on('MonitoringSettingsChanged', (settings: MonitoringSettings) => this.monitoringSettingsChanged.next(settings));
     connection.on('RemotePlaySessionChanged', (session: RemotePlaySession) => this.remotePlaySessionChanged.next(session));
     connection.on('RemotePlaySettingsChanged', (settings: RemotePlaySettings) => this.remotePlaySettingsChanged.next(settings));
+    connection.on('PsnAccountChanged', (account: PsnAccount | null) => this.psnAccountChanged.next(account));
     connection.on('DiscoveryChanged', (snapshot: DiscoverySnapshot) => this.discoveryChanged.next(snapshot));
     connection.on('ConnectedClientsChanged', (count: number) => this.clients.set(count));
     connection.on('ServerStopping', () => this.connectionState.set('server-stopped'));

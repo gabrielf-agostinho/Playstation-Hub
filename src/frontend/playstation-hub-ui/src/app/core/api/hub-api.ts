@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   ChiakiHosts,
+  PsnAccount,
+  PsnStatus,
   RemotePlaySession,
   RemotePlaySessionPage,
   RemotePlaySettings,
@@ -133,6 +135,22 @@ export class HubApi {
 
   updateRemotePlaySettings(update: RemotePlaySettingsUpdate): Observable<RemotePlaySettings> {
     return this.http.put<RemotePlaySettings>('/api/settings/remote-play', update);
+  }
+
+  getPsnStatus(): Observable<PsnStatus> {
+    return this.http.get<PsnStatus>('/api/psn/account');
+  }
+
+  connectPsn(npsso: string, acceptRisks: boolean): Observable<PsnAccount> {
+    return this.http.post<PsnAccount>('/api/psn/account', { npsso, acceptRisks });
+  }
+
+  refreshPsnProfile(): Observable<PsnAccount> {
+    return this.http.post<PsnAccount>('/api/psn/account/refresh', {});
+  }
+
+  disconnectPsn(): Observable<void> {
+    return this.http.delete<void>('/api/psn/account');
   }
 
   getMonitoringSettings(): Observable<MonitoringSettings> {

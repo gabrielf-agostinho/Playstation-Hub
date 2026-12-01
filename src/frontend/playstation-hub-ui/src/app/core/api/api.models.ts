@@ -253,6 +253,34 @@ export interface RemotePlaySessionPage {
   total: number;
 }
 
+export interface TrophyCounts {
+  bronze: number;
+  silver: number;
+  gold: number;
+  platinum: number;
+}
+
+export interface PsnAccount {
+  onlineId: string;
+  avatarImageId: string | null;
+  isPlus: boolean;
+  trophyLevel: number | null;
+  trophyProgress: number | null;
+  trophyTier: number | null;
+  earnedTrophies: TrophyCounts | null;
+  status: 'connected' | 'reconnectRequired';
+  lastError: string | null;
+  connectedAt: string;
+  profileSyncedAt: string;
+  refreshTokenExpiresAt: string | null;
+}
+
+export interface PsnStatus {
+  account: PsnAccount | null;
+  secretStorageKind: 'operatingSystemVault' | 'encryptedFile';
+  secretStorage: string;
+}
+
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {
   title?: string;

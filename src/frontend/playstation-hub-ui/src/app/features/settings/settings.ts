@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { LucideActivity, LucideGlobe, LucideInfo, LucidePalette, LucideShieldCheck } from '@lucide/angular';
+import { LucideActivity, LucideGamepad2, LucideGlobe, LucideInfo, LucidePalette, LucideShieldCheck } from '@lucide/angular';
 import { SystemStatus } from '../../core/api/api.models';
 import { HubApi } from '../../core/api/hub-api';
 import { PageHeader } from '../../shared/ui/page-header';
@@ -8,6 +8,7 @@ import { formatDateTime } from '../../shared/time';
 import { AppearanceSettings } from './appearance-settings';
 import { MonitoringSettingsForm } from './monitoring-settings';
 import { NetworkSettings } from './network-settings';
+import { PsnSettings } from './psn-settings';
 import { SecuritySettings } from './security-settings';
 
 @Component({
@@ -18,6 +19,8 @@ import { SecuritySettings } from './security-settings';
     AppearanceSettings,
     NetworkSettings,
     MonitoringSettingsForm,
+    PsnSettings,
+    LucideGamepad2,
     LucideActivity,
     SecuritySettings,
     LucidePalette,
@@ -42,6 +45,11 @@ import { SecuritySettings } from './security-settings';
       <section class="panel p-6" aria-labelledby="monitoring-title">
         <h2 id="monitoring-title" class="mb-6 flex items-center gap-2.5 panel-title"><svg lucideActivity [size]="17" class="text-accent"></svg>Monitoramento do console</h2>
         <hub-monitoring-settings />
+      </section>
+
+      <section class="panel p-6" aria-labelledby="psn-title">
+        <h2 id="psn-title" class="mb-6 flex items-center gap-2.5 panel-title"><svg lucideGamepad2 [size]="17" class="text-accent"></svg>PlayStation Network</h2>
+        <hub-psn-settings />
       </section>
 
       <section class="panel p-6" aria-labelledby="security-title">
