@@ -19,7 +19,11 @@ public sealed record PsnAccountDto(
     string? LastError,
     DateTimeOffset ConnectedAt,
     DateTimeOffset ProfileSyncedAt,
-    DateTimeOffset? RefreshTokenExpiresAt)
+    DateTimeOffset? RefreshTokenExpiresAt,
+    bool SyncEnabled,
+    int SyncIntervalHours,
+    DateTimeOffset? LastLibrarySyncAt,
+    DateTimeOffset? LastTrophySyncAt)
 {
     public static PsnAccountDto From(PsnAccount account) => new(
         account.OnlineId,
@@ -33,8 +37,14 @@ public sealed record PsnAccountDto(
         account.LastError,
         account.ConnectedAt,
         account.ProfileSyncedAt,
-        account.RefreshTokenExpiresAt);
+        account.RefreshTokenExpiresAt,
+        account.SyncEnabled,
+        account.SyncIntervalHours,
+        account.LastLibrarySyncAt,
+        account.LastTrophySyncAt);
 }
+
+public sealed record ConfigurePsnSyncCommand(bool Enabled, int IntervalHours);
 
 /// <param name="Account">Null when no account is connected.</param>
 /// <param name="SecretStorage">Where credentials are kept, so the user knows when the fallback is in use.</param>
@@ -122,6 +132,20 @@ public sealed partial class PsnAccountService(
         var profile = await tokens.ExecuteAsync(token => ReadProfileAsync(token, cancellationToken), cancellationToken).ConfigureAwait(false);
         account = await accounts.FindAsync(cancellationToken).ConfigureAwait(false) ?? account;
         account.ApplyProfile(profile, timeProvider.GetUtcNow());
+        await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return await PublishAsync(account, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<PsnAccountDto?> ConfigureSyncAsync(ConfigurePsnSyncCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var account = await accounts.FindAsync(cancellationToken).ConfigureAwait(false);
+        if (account is null)
+        {
+            return null;
+        }
+
+        account.ConfigureSync(command.Enabled, command.IntervalHours);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await PublishAsync(account, cancellationToken).ConfigureAwait(false);
     }

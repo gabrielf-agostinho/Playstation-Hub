@@ -110,9 +110,27 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.Property<long>("CreatedAt")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long?>("LastPlayedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Platform")
                         .IsRequired()
                         .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("PsnFirstPlayedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("PsnLastPlayedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PsnPlayCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeSpan?>("PsnPlayTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("PsnSyncedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SearchName")
@@ -141,12 +159,62 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Category");
 
+                    b.HasIndex("LastPlayedAt");
+
                     b.HasIndex("SearchName");
 
                     b.HasIndex("TitleId")
                         .IsUnique();
 
                     b.ToTable("Games", (string)null);
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Games.PlaySession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ConsoleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeSpan?>("Duration")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("EndedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("GameId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastSeenAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("StartedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TitleId")
+                        .HasMaxLength(12)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TitleName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId");
+
+                    b.HasIndex("TitleId");
+
+                    b.HasIndex("ConsoleId", "EndedAt");
+
+                    b.ToTable("PlaySessions", (string)null);
                 });
 
             modelBuilder.Entity("PlayStationHub.Domain.History.ConnectionEvent", b =>
@@ -263,6 +331,12 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTimeOffset?>("LastLibrarySyncAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("LastTrophySyncAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("OnlineId")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -278,6 +352,12 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(24)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("SyncEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SyncIntervalHours")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("TrophyLevel")
                         .HasColumnType("INTEGER");
@@ -392,6 +472,109 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.ToTable("AdministratorCredentials", (string)null);
                 });
 
+            modelBuilder.Entity("PlayStationHub.Domain.Trophies.Trophy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Earned")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("EarnedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("EarnedRate")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("GroupId")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("IconUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TrophyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("TrophyTitleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EarnedAt");
+
+                    b.HasIndex("TrophyTitleId", "TrophyId")
+                        .IsUnique();
+
+                    b.ToTable("Trophies", (string)null);
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Trophies.TrophyTitle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IconImageId")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("LastUpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NpCommunicationId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NpServiceName")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Progress")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("TrophiesSyncedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastUpdatedAt");
+
+                    b.HasIndex("NpCommunicationId")
+                        .IsUnique();
+
+                    b.ToTable("TrophyTitles", (string)null);
+                });
+
             modelBuilder.Entity("PlayStationHub.Domain.Consoles.GameConsole", b =>
                 {
                     b.OwnsOne("PlayStationHub.Domain.Pairing.ConsolePairing", "Pairing", b1 =>
@@ -427,6 +610,19 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Pairing");
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Games.PlaySession", b =>
+                {
+                    b.HasOne("PlayStationHub.Domain.Consoles.GameConsole", null)
+                        .WithMany()
+                        .HasForeignKey("ConsoleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("PlayStationHub.Domain.Games.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("PlayStationHub.Domain.History.ConnectionEvent", b =>
@@ -479,6 +675,87 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ConsoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Trophies.Trophy", b =>
+                {
+                    b.HasOne("PlayStationHub.Domain.Trophies.TrophyTitle", null)
+                        .WithMany("Trophies")
+                        .HasForeignKey("TrophyTitleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Trophies.TrophyTitle", b =>
+                {
+                    b.OwnsOne("PlayStationHub.Domain.Psn.TrophyCounts", "DefinedTrophies", b1 =>
+                        {
+                            b1.Property<Guid>("TrophyTitleId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<int>("Bronze")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("DefinedBronze");
+
+                            b1.Property<int>("Gold")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("DefinedGold");
+
+                            b1.Property<int>("Platinum")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("DefinedPlatinum");
+
+                            b1.Property<int>("Silver")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("DefinedSilver");
+
+                            b1.HasKey("TrophyTitleId");
+
+                            b1.ToTable("TrophyTitles");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TrophyTitleId");
+                        });
+
+                    b.OwnsOne("PlayStationHub.Domain.Psn.TrophyCounts", "EarnedTrophies", b1 =>
+                        {
+                            b1.Property<Guid>("TrophyTitleId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<int>("Bronze")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedBronze");
+
+                            b1.Property<int>("Gold")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedGold");
+
+                            b1.Property<int>("Platinum")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedPlatinum");
+
+                            b1.Property<int>("Silver")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedSilver");
+
+                            b1.HasKey("TrophyTitleId");
+
+                            b1.ToTable("TrophyTitles");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TrophyTitleId");
+                        });
+
+                    b.Navigation("DefinedTrophies")
+                        .IsRequired();
+
+                    b.Navigation("EarnedTrophies")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Trophies.TrophyTitle", b =>
+                {
+                    b.Navigation("Trophies");
                 });
 #pragma warning restore 612, 618
         }

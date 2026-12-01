@@ -13,12 +13,53 @@ public sealed record GameDto(
     string? Category,
     string? CoverImageId,
     GameSource Source,
+    double? PsnPlayTimeSeconds,
+    int? PsnPlayCount,
+    DateTimeOffset? PsnFirstPlayedAt,
+    DateTimeOffset? PsnSyncedAt,
+    DateTimeOffset? LastPlayedAt,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt)
 {
     public static GameDto From(Game game) => new(
-        game.Id, game.Title, game.TitleId, game.Platform, game.Category, game.CoverImageId, game.Source, game.CreatedAt, game.UpdatedAt);
+        game.Id,
+        game.Title,
+        game.TitleId,
+        game.Platform,
+        game.Category,
+        game.CoverImageId,
+        game.Source,
+        game.PsnPlayTime?.TotalSeconds,
+        game.PsnPlayCount,
+        game.PsnFirstPlayedAt,
+        game.PsnSyncedAt,
+        game.LastPlayedAt,
+        game.CreatedAt,
+        game.UpdatedAt);
 }
+
+public sealed record PlaySessionDto(
+    Guid Id,
+    PlaySource Source,
+    string TitleName,
+    DateTimeOffset? StartedAt,
+    DateTimeOffset? EndedAt,
+    double? DurationSeconds,
+    bool IsOpen)
+{
+    public static PlaySessionDto From(PlaySession session) => new(
+        session.Id,
+        session.Source,
+        session.TitleName,
+        session.StartedAt,
+        session.EndedAt ?? session.LastSeenAt,
+        (session.Duration ?? (session.IsOpen ? session.LastSeenAt - session.StartedAt : null))?.TotalSeconds,
+        session.IsOpen);
+}
+
+public sealed record PlaySessionPage(IReadOnlyList<PlaySessionDto> Items, int Page, int PageSize, int Total);
+
+public sealed record AddPlaySessionCommand(DateTimeOffset StartedAt, int DurationMinutes);
 
 public sealed record GamePage(IReadOnlyList<GameDto> Items, int Page, int PageSize, int Total, IReadOnlyList<string> Categories);
 
@@ -28,6 +69,7 @@ public sealed record SaveGameCommand(string Title, string? TitleId, GamePlatform
 
 public sealed class GameService(
     IGameRepository games,
+    IPlaySessionRepository sessions,
     IImageCache images,
     IUnitOfWork unitOfWork,
     IHubEventPublisher eventPublisher,
@@ -90,6 +132,40 @@ public sealed class GameService(
         var imageId = await images.StoreAsync(content, contentType, cancellationToken).ConfigureAwait(false);
         game.SetCover(imageId, timeProvider.GetUtcNow());
         return await SaveAsync(game, "cover changed", cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<PlaySessionPage?> ListSessionsAsync(Guid id, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        if (page < 1 || pageSize is < 1 or > MaxPageSize)
+        {
+            throw new RequestValidationException("PageSize", $"Use página 1 ou maior e tamanho entre 1 e {MaxPageSize}.");
+        }
+
+        var game = await games.FindAsync(id, cancellationToken).ConfigureAwait(false);
+        if (game is null)
+        {
+            return null;
+        }
+
+        var (items, total) = await sessions.ListForGameAsync(game.Id, game.TitleId, (page - 1) * pageSize, pageSize, cancellationToken).ConfigureAwait(false);
+        return new PlaySessionPage([.. items.Select(PlaySessionDto.From)], page, pageSize, total);
+    }
+
+    public async Task<PlaySessionDto?> AddSessionAsync(Guid id, AddPlaySessionCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var game = await games.FindAsync(id, cancellationToken).ConfigureAwait(false);
+        if (game is null)
+        {
+            return null;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        var session = PlaySession.Manual(game.Id, game.Title, command.StartedAt, TimeSpan.FromMinutes(command.DurationMinutes), now);
+        sessions.Add(session);
+        game.RecordPlayedAt(session.EndedAt);
+        await SaveAsync(game, "play session added", cancellationToken).ConfigureAwait(false);
+        return PlaySessionDto.From(session);
     }
 
     public async Task<bool> RemoveAsync(Guid id, CancellationToken cancellationToken)

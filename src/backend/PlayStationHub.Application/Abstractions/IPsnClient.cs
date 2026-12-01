@@ -15,6 +15,43 @@ public sealed record PsnRemoteProfile(
     int? Gold,
     int? Platinum);
 
+/// <param name="Category">The PSN's own category, e.g. ps5_native_game, ps4_game, pspc_game.</param>
+public sealed record PsnPlayedGame(
+    string TitleId,
+    string Name,
+    Uri? ImageUrl,
+    string? Category,
+    int? PlayCount,
+    DateTimeOffset? FirstPlayedAt,
+    DateTimeOffset? LastPlayedAt,
+    TimeSpan? PlayDuration);
+
+public sealed record PsnTrophyTitle(
+    string NpCommunicationId,
+    string NpServiceName,
+    string Name,
+    string? Platform,
+    Uri? IconUrl,
+    int Progress,
+    int[] Defined,
+    int[] Earned,
+    DateTimeOffset LastUpdatedAt);
+
+/// <summary>A trophy's definition (from the title) merged with the account's progress on it.</summary>
+public sealed record PsnTrophy(
+    int TrophyId,
+    string? GroupId,
+    string? Type,
+    string? Name,
+    string? Detail,
+    string? IconUrl,
+    bool Hidden,
+    bool Earned,
+    DateTimeOffset? EarnedAt,
+    double? EarnedRate);
+
+public sealed record PsnPage<T>(IReadOnlyList<T> Items, int Total, int? NextOffset);
+
 /// <summary>The PSN rejected the credentials (invalid NPSSO, expired or revoked refresh token, 401).</summary>
 public sealed class PsnAuthenticationException : Exception
 {
@@ -80,4 +117,13 @@ public interface IPsnClient
     Task<PsnTokens> RefreshAsync(string refreshToken, CancellationToken cancellationToken);
 
     Task<PsnRemoteProfile> GetProfileAsync(string accessToken, CancellationToken cancellationToken);
+
+    /// <summary>One page of the titles the account played, with play time.</summary>
+    Task<PsnPage<PsnPlayedGame>> GetPlayedGamesAsync(string accessToken, int offset, int limit, CancellationToken cancellationToken);
+
+    /// <summary>One page of the account's games that have trophies, most recently updated first.</summary>
+    Task<PsnPage<PsnTrophyTitle>> GetTrophyTitlesAsync(string accessToken, int offset, int limit, CancellationToken cancellationToken);
+
+    /// <summary>All trophies of a title with the account's progress (two requests: definitions and progress).</summary>
+    Task<IReadOnlyList<PsnTrophy>> GetTrophiesAsync(string accessToken, string npCommunicationId, string npServiceName, CancellationToken cancellationToken);
 }

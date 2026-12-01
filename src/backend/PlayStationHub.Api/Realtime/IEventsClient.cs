@@ -5,6 +5,7 @@ using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
 using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
+using PlayStationHub.Application.Sync;
 
 namespace PlayStationHub.Api.Realtime;
 
@@ -32,6 +33,10 @@ public interface IEventsClient
     Task PsnAccountChanged(PsnAccountDto? account);
 
     Task GamesChanged();
+
+    Task PsnSyncChanged(PsnSyncSnapshot sync);
+
+    Task TrophiesChanged();
 
     Task DiscoveryChanged(DiscoverySnapshot discovery);
 

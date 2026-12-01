@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Xml;
 using Microsoft.Extensions.Logging;
 using PlayStationHub.Application.Abstractions;
 
@@ -97,6 +98,138 @@ internal sealed partial class PsnClient(HttpClient http, PsnRateLimiter limiter,
             Number(earned, "silver"),
             Number(earned, "gold"),
             Number(earned, "platinum"));
+    }
+
+    public async Task<PsnPage<PsnPlayedGame>> GetPlayedGamesAsync(string accessToken, int offset, int limit, CancellationToken cancellationToken)
+    {
+        var path = $"gamelist/v2/users/me/titles?categories=ps4_game,ps5_native_game,pspc_game&limit={limit}&offset={offset}";
+        using var json = await GetJsonAsync(accessToken, path, cancellationToken).ConfigureAwait(false);
+        var root = json.RootElement;
+        var items = new List<PsnPlayedGame>();
+        if (root.TryGetProperty("titles", out var titles) && titles.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var title in titles.EnumerateArray())
+            {
+                var titleId = Text(title, "titleId");
+                var name = Text(title, "localizedName") ?? Text(title, "name");
+                if (titleId is null || name is null)
+                {
+                    continue;
+                }
+
+                items.Add(new PsnPlayedGame(
+                    titleId,
+                    name,
+                    Url(Text(title, "localizedImageUrl") ?? Text(title, "imageUrl")),
+                    Text(title, "category"),
+                    Number(title, "playCount"),
+                    Date(Text(title, "firstPlayedDateTime")),
+                    Date(Text(title, "lastPlayedDateTime")),
+                    Duration(Text(title, "playDuration"))));
+            }
+        }
+
+        return new PsnPage<PsnPlayedGame>(items, Number(root, "totalItemCount") ?? items.Count, Number(root, "nextOffset"));
+    }
+
+    public async Task<PsnPage<PsnTrophyTitle>> GetTrophyTitlesAsync(string accessToken, int offset, int limit, CancellationToken cancellationToken)
+    {
+        using var json = await GetJsonAsync(accessToken, $"trophy/v1/users/me/trophyTitles?limit={limit}&offset={offset}", cancellationToken).ConfigureAwait(false);
+        var root = json.RootElement;
+        var items = new List<PsnTrophyTitle>();
+        if (root.TryGetProperty("trophyTitles", out var titles) && titles.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var title in titles.EnumerateArray())
+            {
+                var id = Text(title, "npCommunicationId");
+                var name = Text(title, "trophyTitleName");
+                var updated = Date(Text(title, "lastUpdatedDateTime"));
+                if (id is null || name is null || updated is null)
+                {
+                    continue;
+                }
+
+                items.Add(new PsnTrophyTitle(
+                    id,
+                    Text(title, "npServiceName") ?? "trophy",
+                    name,
+                    Text(title, "trophyTitlePlatform"),
+                    Url(Text(title, "trophyTitleIconUrl")),
+                    Number(title, "progress") ?? 0,
+                    Counts(title, "definedTrophies"),
+                    Counts(title, "earnedTrophies"),
+                    updated.Value));
+            }
+        }
+
+        return new PsnPage<PsnTrophyTitle>(items, Number(root, "totalItemCount") ?? items.Count, Number(root, "nextOffset"));
+    }
+
+    public async Task<IReadOnlyList<PsnTrophy>> GetTrophiesAsync(string accessToken, string npCommunicationId, string npServiceName, CancellationToken cancellationToken)
+    {
+        var id = Uri.EscapeDataString(npCommunicationId);
+        var service = Uri.EscapeDataString(npServiceName);
+        using var definitions = await GetJsonAsync(accessToken, $"trophy/v1/npCommunicationIds/{id}/trophyGroups/all/trophies?npServiceName={service}", cancellationToken).ConfigureAwait(false);
+        using var progress = await GetJsonAsync(accessToken, $"trophy/v1/users/me/npCommunicationIds/{id}/trophyGroups/all/trophies?npServiceName={service}", cancellationToken).ConfigureAwait(false);
+
+        // The definition says what a trophy is; the user endpoint says whether it was earned. Joined on trophyId.
+        var earned = Trophies(progress.RootElement).ToDictionary(t => Number(t, "trophyId") ?? -1);
+        return [.. Trophies(definitions.RootElement)
+            .Where(t => Number(t, "trophyId") is not null)
+            .Select(t =>
+            {
+                var trophyId = Number(t, "trophyId")!.Value;
+                earned.TryGetValue(trophyId, out var user);
+                var isEarned = user.ValueKind == JsonValueKind.Object && user.TryGetProperty("earned", out var e) && e.ValueKind == JsonValueKind.True;
+                return new PsnTrophy(
+                    trophyId,
+                    Text(t, "trophyGroupId"),
+                    Text(t, "trophyType"),
+                    Text(t, "trophyName"),
+                    Text(t, "trophyDetail"),
+                    Text(t, "trophyIconUrl"),
+                    t.TryGetProperty("trophyHidden", out var hidden) && hidden.ValueKind == JsonValueKind.True,
+                    isEarned,
+                    isEarned ? Date(Text(user, "earnedDateTime")) : null,
+                    double.TryParse(Text(user, "trophyEarnedRate"), NumberStyles.Float, CultureInfo.InvariantCulture, out var rate) ? rate : null);
+            })];
+    }
+
+    private static List<JsonElement> Trophies(JsonElement root) =>
+        root.TryGetProperty("trophies", out var trophies) && trophies.ValueKind == JsonValueKind.Array ? [.. trophies.EnumerateArray()] : [];
+
+    private static int[] Counts(JsonElement element, string property)
+    {
+        var counts = element.TryGetProperty(property, out var value) ? value : default;
+        return [Number(counts, "bronze") ?? 0, Number(counts, "silver") ?? 0, Number(counts, "gold") ?? 0, Number(counts, "platinum") ?? 0];
+    }
+
+    internal static string? Text(JsonElement element, string property) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
+
+    internal static Uri? Url(string? value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) ? uri : null;
+
+    internal static DateTimeOffset? Date(string? value) =>
+        DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date) ? date : null;
+
+    /// <summary>The PSN writes play time as an ISO 8601 duration, e.g. PT228H56M33S.</summary>
+    internal static TimeSpan? Duration(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return null;
+        }
+
+        try
+        {
+            return XmlConvert.ToTimeSpan(value);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 
     /// <summary>GET on the data API with the user's token; maps PSN failures to the hub's exceptions.</summary>

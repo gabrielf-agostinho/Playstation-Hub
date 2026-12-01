@@ -7,6 +7,7 @@ using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
 using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
+using PlayStationHub.Application.Sync;
 
 namespace PlayStationHub.Api.Realtime;
 
@@ -44,6 +45,12 @@ internal sealed class SignalRHubEventPublisher(IHubContext<EventsHub, IEventsCli
 
     public Task GamesChangedAsync(CancellationToken cancellationToken) =>
         hubContext.Clients.All.GamesChanged();
+
+    public Task PsnSyncChangedAsync(PsnSyncSnapshot sync, CancellationToken cancellationToken) =>
+        hubContext.Clients.All.PsnSyncChanged(sync);
+
+    public Task TrophiesChangedAsync(CancellationToken cancellationToken) =>
+        hubContext.Clients.All.TrophiesChanged();
 
     public Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken) =>
         hubContext.Clients.All.DiscoveryChanged(discovery);

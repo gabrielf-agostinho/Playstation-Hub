@@ -16,6 +16,9 @@ public sealed class PsnAccount
     public const int SingletonId = 1;
     public const int OnlineIdMaxLength = 32;
     public const int ErrorMaxLength = 300;
+    public const int MinimumSyncIntervalHours = 1;
+    public const int MaximumSyncIntervalHours = 48;
+    public const int DefaultSyncIntervalHours = 6;
 
     private PsnAccount()
     {
@@ -50,9 +53,18 @@ public sealed class PsnAccount
 
     public DateTimeOffset? RefreshTokenExpiresAt { get; private set; }
 
+    /// <summary>Periodic synchronization of games and trophies; on-demand synchronization is always available.</summary>
+    public bool SyncEnabled { get; private set; }
+
+    public int SyncIntervalHours { get; private set; }
+
+    public DateTimeOffset? LastLibrarySyncAt { get; private set; }
+
+    public DateTimeOffset? LastTrophySyncAt { get; private set; }
+
     public static PsnAccount Connect(PsnProfileData profile, DateTimeOffset? refreshTokenExpiresAt, DateTimeOffset now)
     {
-        var account = new PsnAccount { Id = SingletonId, ConnectedAt = now };
+        var account = new PsnAccount { Id = SingletonId, ConnectedAt = now, SyncEnabled = true, SyncIntervalHours = DefaultSyncIntervalHours };
         account.ApplyProfile(profile, now);
         account.CredentialsRenewed(refreshTokenExpiresAt);
         return account;
@@ -85,6 +97,21 @@ public sealed class PsnAccount
         Status = PsnAccountStatus.Connected;
         LastError = null;
     }
+
+    public void ConfigureSync(bool enabled, int intervalHours)
+    {
+        if (intervalHours is < MinimumSyncIntervalHours or > MaximumSyncIntervalHours)
+        {
+            throw new DomainValidationException(nameof(SyncIntervalHours), $"O intervalo deve estar entre {MinimumSyncIntervalHours} e {MaximumSyncIntervalHours} horas.");
+        }
+
+        SyncEnabled = enabled;
+        SyncIntervalHours = intervalHours;
+    }
+
+    public void LibrarySynced(DateTimeOffset now) => LastLibrarySyncAt = now;
+
+    public void TrophiesSynced(DateTimeOffset now) => LastTrophySyncAt = now;
 
     public void RequireReconnect(string reason)
     {

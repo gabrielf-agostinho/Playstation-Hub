@@ -37,6 +37,16 @@ internal static class GameEndpoints
         group.MapDelete("/{id:guid}", async Task<IResult> (Guid id, GameService games, CancellationToken cancellationToken) =>
             await games.RemoveAsync(id, cancellationToken).ConfigureAwait(false) ? TypedResults.NoContent() : TypedResults.NotFound());
 
+        group.MapGet("/{id:guid}/sessions", async Task<IResult> (Guid id, int? page, int? pageSize, GameService games, CancellationToken cancellationToken) =>
+            await games.ListSessionsAsync(id, page ?? 1, pageSize ?? 20, cancellationToken).ConfigureAwait(false) is { } sessions
+                ? TypedResults.Ok(sessions)
+                : TypedResults.NotFound());
+
+        group.MapPost("/{id:guid}/sessions", async Task<IResult> (Guid id, AddPlaySessionCommand command, GameService games, CancellationToken cancellationToken) =>
+            await games.AddSessionAsync(id, command, cancellationToken).ConfigureAwait(false) is { } session
+                ? TypedResults.Created($"/api/games/{id}/sessions", session)
+                : TypedResults.NotFound());
+
         // Cookies are SameSite=Strict, so cross-site form posts cannot carry the session; antiforgery tokens add nothing here.
         group.MapPut("/{id:guid}/cover", async Task<IResult> (Guid id, IFormFile file, GameService games, CancellationToken cancellationToken) =>
         {

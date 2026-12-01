@@ -22,7 +22,7 @@ public static class ModuleCatalog
         new("remote-play", "Remote Play", ModuleAvailability.Available, 3),
         new("psn", "PlayStation Network", ModuleAvailability.Available, 4),
         new("games", "Games", ModuleAvailability.Available, 4),
-        new("achievements", "Achievements", ModuleAvailability.NotImplemented, 4),
+        new("achievements", "Achievements", ModuleAvailability.Available, 4),
         new("automation", "Automation", ModuleAvailability.NotImplemented, 5),
         new("assistant", "AI Assistant", ModuleAvailability.NotImplemented, 6),
     ];

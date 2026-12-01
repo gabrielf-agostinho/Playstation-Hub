@@ -1,5 +1,6 @@
 using PlayStationHub.Application.Abstractions;
 using PlayStationHub.Application.Psn;
+using PlayStationHub.Application.Sync;
 
 namespace PlayStationHub.Api.Endpoints;
 
@@ -22,6 +23,14 @@ internal static class PsnEndpoints
             await service.DisconnectAsync(cancellationToken).ConfigureAwait(false);
             return TypedResults.NoContent();
         });
+
+        group.MapPut("/sync-settings", (ConfigurePsnSyncCommand command, PsnAccountService service, CancellationToken cancellationToken) =>
+            Guarded(async () => await service.ConfigureSyncAsync(command, cancellationToken).ConfigureAwait(false)));
+
+        group.MapGet("/sync", (PsnSyncService sync) => sync.Current);
+
+        group.MapPost("/sync", async (PsnSyncService sync, CancellationToken cancellationToken) =>
+            TypedResults.Accepted("/api/psn/sync", await sync.StartAsync(cancellationToken).ConfigureAwait(false)));
 
         routes.MapGet("/api/images/{id}", (string id, IImageCache images, HttpContext context) =>
         {

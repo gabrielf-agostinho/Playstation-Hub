@@ -12,6 +12,8 @@ using PlayStationHub.Application.Preferences;
 using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
 using PlayStationHub.Application.Security;
+using PlayStationHub.Application.Sync;
+using PlayStationHub.Application.Trophies;
 using PlayStationHub.Application.Wake;
 using PlayStationHub.Application.SystemStatus;
 
@@ -42,6 +44,11 @@ public static class DependencyInjection
         services.AddSingleton<PsnTokenProvider>();
         services.AddScoped<PsnAccountService>();
         services.AddScoped<GameService>();
+        services.AddScoped<PlayActivityRecorder>();
+        services.AddSingleton<PsnSyncService>();
+        services.AddScoped<IPsnSyncStep, PsnLibrarySyncStep>();
+        services.AddScoped<IPsnSyncStep, PsnTrophySyncStep>();
+        services.AddScoped<TrophyService>();
         return services;
     }
 }

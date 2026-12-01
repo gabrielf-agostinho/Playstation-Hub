@@ -135,6 +135,7 @@ public static class HubApplication
         services.AddSingleton<IHubEventPublisher, SignalRHubEventPublisher>();
         services.AddHostedService<ConsoleMonitorWorker>();
         services.AddHostedService<RemotePlayLifecycle>();
+        services.AddHostedService<PsnSyncWorker>();
 
         services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(10));
     }
@@ -183,6 +184,7 @@ public static class HubApplication
         app.MapRemotePlayEndpoints();
         app.MapPsnEndpoints();
         app.MapGameEndpoints();
+        app.MapTrophyEndpoints();
         app.MapHub<EventsHub>(EventsHub.Path);
 
         app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();

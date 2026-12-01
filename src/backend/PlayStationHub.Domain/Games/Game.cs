@@ -52,6 +52,20 @@ public sealed partial class Game
 
     public GameSource Source { get; private set; }
 
+    /// <summary>Total play time reported by the PSN (null until synchronized).</summary>
+    public TimeSpan? PsnPlayTime { get; private set; }
+
+    public int? PsnPlayCount { get; private set; }
+
+    public DateTimeOffset? PsnFirstPlayedAt { get; private set; }
+
+    public DateTimeOffset? PsnLastPlayedAt { get; private set; }
+
+    public DateTimeOffset? PsnSyncedAt { get; private set; }
+
+    /// <summary>Most recent use from any source (PSN, console observation, manual entry).</summary>
+    public DateTimeOffset? LastPlayedAt { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -71,6 +85,52 @@ public sealed partial class Game
         Platform = Enum.IsDefined(platform) ? platform : throw new DomainValidationException(nameof(Platform), "Plataforma inválida.");
         Category = NormalizeCategory(category);
         UpdatedAt = now;
+    }
+
+    public static Game FromPsn(PsnGameData data, string? coverImageId, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        var game = new Game { Id = Guid.CreateVersion7(now), Source = GameSource.Psn, CreatedAt = now, CoverImageId = coverImageId };
+        game.Edit(data.Name, data.TitleId, data.Platform, null, now);
+        game.ApplyPsn(data, null, now);
+        return game;
+    }
+
+    /// <summary>
+    /// Applies what the PSN reports. Returns the play time added since the previous synchronization, if any.
+    /// Entries the user created keep their name, platform and category; PSN entries follow the PSN.
+    /// </summary>
+    public TimeSpan? ApplyPsn(PsnGameData data, string? coverImageId, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (Source == GameSource.Psn)
+        {
+            Title = NormalizeTitle(data.Name);
+            SearchName = Searchable(Title);
+            Platform = data.Platform;
+        }
+
+        TitleId ??= NormalizeTitleId(data.TitleId);
+        CoverImageId ??= coverImageId;
+
+        var previous = PsnPlayTime;
+        PsnPlayTime = data.PlayTime;
+        PsnPlayCount = data.PlayCount;
+        PsnFirstPlayedAt = data.FirstPlayedAt;
+        PsnLastPlayedAt = data.LastPlayedAt;
+        PsnSyncedAt = now;
+        RecordPlayedAt(data.LastPlayedAt);
+        UpdatedAt = now;
+
+        return previous is { } before && data.PlayTime is { } after && after > before ? after - before : null;
+    }
+
+    public void RecordPlayedAt(DateTimeOffset? playedAt)
+    {
+        if (playedAt is { } at && (LastPlayedAt is null || at > LastPlayedAt))
+        {
+            LastPlayedAt = at;
+        }
     }
 
     public void SetCover(string? imageId, DateTimeOffset now)
@@ -135,6 +195,18 @@ public sealed partial class Game
             > TitleMaxLength => throw new DomainValidationException(nameof(Title), $"O nome do jogo deve ter no máximo {TitleMaxLength} caracteres."),
             _ => trimmed,
         };
+    }
+
+    /// <summary>The canonical form of a title id, or null when it does not have the PlayStation Store shape.</summary>
+    public static string? TryNormalizeTitleId(string? titleId)
+    {
+        var trimmed = titleId?.Trim().ToUpperInvariant() ?? string.Empty;
+        if (!TitleIdPattern().IsMatch(trimmed))
+        {
+            return null;
+        }
+
+        return trimmed.Contains('_', StringComparison.Ordinal) ? trimmed : trimmed + "_00";
     }
 
     private static string? NormalizeTitleId(string? titleId)
