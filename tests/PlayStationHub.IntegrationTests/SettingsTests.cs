@@ -105,7 +105,8 @@ public sealed class SettingsTests
 
         Assert.Contains("\"database\":\"healthy\"", json, StringComparison.Ordinal);
         Assert.Contains("\"key\":\"console\",\"name\":\"Console\",\"availability\":\"available\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"key\":\"remote-play\",\"name\":\"Remote Play\",\"availability\":\"notImplemented\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"key\":\"remote-play\",\"name\":\"Remote Play\",\"availability\":\"available\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"key\":\"psn\",\"name\":\"PlayStation Network\",\"availability\":\"notImplemented\"", json, StringComparison.Ordinal);
     }
 
     [Fact]

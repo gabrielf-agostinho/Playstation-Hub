@@ -55,6 +55,15 @@ public sealed class HubTestHost : IAsyncDisposable
             // Tests never touch the real network; individual tests replace the probe to script answers.
             builder.Services.AddSingleton<IConsoleProbe>(new FakeConsoleProbe());
             builder.Services.AddSingleton<IConsoleWaker>(new FakeConsoleWaker());
+            builder.Services.AddSingleton<IRemotePlayClient>(new FakeRemotePlayClient());
+            builder.Services.AddSingleton<IChiakiInstallationDetector>(new FakeChiakiInstallationDetector(null));
+
+            // Chiaki-ng's settings are read from the test directory, never from the developer's home.
+            builder.Services.AddSingleton<IChiakiConfigSource>(provider => new PlayStationHub.Integrations.Chiaki.ChiakiConfigSource(
+                provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PlayStationHub.Integrations.Chiaki.ChiakiConfigSource>>())
+            {
+                CandidatePaths = [Path.Combine(root, "chiaki", "Chiaki.conf")],
+            });
             services?.Invoke(builder.Services);
         });
 

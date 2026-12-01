@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PlayStationHub.UnitTests" />
+    <InternalsVisibleTo Include="PlayStationHub.IntegrationTests" />
   </ItemGroup>
 
 </Project>

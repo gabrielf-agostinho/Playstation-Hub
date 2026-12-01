@@ -16,9 +16,11 @@ internal sealed class ChiakiConfigSource(ILogger<ChiakiConfigSource> logger) : I
     /// <summary>Overridable in tests; by default the native and Flatpak locations of Chiaki-ng's settings.</summary>
     internal IReadOnlyList<string> CandidatePaths { get; init; } = DefaultPaths();
 
-    public async Task<ChiakiConfig?> ReadLocalAsync(CancellationToken cancellationToken)
+    public async Task<ChiakiConfig?> ReadLocalAsync(CancellationToken cancellationToken, ChiakiInstallationKind? installation = null)
     {
-        foreach (var path in CandidatePaths)
+        var flatpakFirst = installation == ChiakiInstallationKind.Flatpak;
+        var paths = CandidatePaths.OrderBy(p => p.Contains("/.var/app/", StringComparison.Ordinal) == flatpakFirst ? 0 : 1);
+        foreach (var path in paths)
         {
             if (!File.Exists(path))
             {

@@ -1,11 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
+using PlayStationHub.Application.Abstractions;
 using PlayStationHub.Application.Consoles;
 using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.History;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Pairing;
+using PlayStationHub.Application.Events;
 using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.RemotePlay;
 using PlayStationHub.Application.Security;
 using PlayStationHub.Application.Wake;
 using PlayStationHub.Application.SystemStatus;
@@ -28,6 +31,12 @@ public static class DependencyInjection
         services.AddScoped<ConnectionHistoryService>();
         services.AddScoped<PairingService>();
         services.AddScoped<WakeService>();
+        services.AddSingleton<IDomainEventPublisher, DomainEventPublisher>();
+        services.AddScoped<RemotePlaySettingsService>();
+        services.AddScoped<RemotePlayReadinessService>();
+        services.AddScoped<RemotePlayStatusService>();
+        services.AddScoped<RemotePlayHistoryService>();
+        services.AddSingleton<RemotePlaySessionManager>();
         return services;
     }
 }

@@ -189,6 +189,70 @@ export interface ConnectionHistoryQuery {
   pageSize?: number;
 }
 
+export type ChiakiInstallationKind = 'native' | 'flatpak' | 'appImage';
+export type RemotePlayWindowMode = 'window' | 'fullscreen' | 'zoom' | 'stretch';
+export type RemotePlaySessionState = 'starting' | 'active' | 'ended' | 'failed' | 'interrupted';
+export type RemotePlayProblem =
+  | 'clientNotInstalled'
+  | 'noGraphicalSession'
+  | 'clientConfigUnreadable'
+  | 'consoleIdentityMissing'
+  | 'notRegisteredInClient';
+
+export interface ChiakiInstallation {
+  kind: ChiakiInstallationKind;
+  location: string;
+  version: string | null;
+  isCustom: boolean;
+}
+
+export interface ConsoleReadiness {
+  consoleId: string;
+  consoleName: string;
+  ipAddress: string;
+  clientRegistration: string | null;
+  problems: { code: RemotePlayProblem; message: string }[];
+  ready: boolean;
+}
+
+export interface RemotePlaySettings {
+  customExecutablePath: string | null;
+  windowMode: RemotePlayWindowMode;
+  updatedAt: string;
+}
+
+export type RemotePlaySettingsUpdate = Pick<RemotePlaySettings, 'customExecutablePath' | 'windowMode'>;
+
+export interface RemotePlaySession {
+  id: string;
+  consoleId: string;
+  consoleName: string;
+  state: RemotePlaySessionState;
+  client: string;
+  startedAt: string;
+  endedAt: string | null;
+  durationSeconds: number | null;
+  exitCode: number | null;
+  error: string | null;
+  stoppedByUser: boolean;
+}
+
+export interface RemotePlayStatus {
+  installation: ChiakiInstallation | null;
+  graphicalSession: boolean;
+  clientConfigLocation: string | null;
+  settings: RemotePlaySettings;
+  consoles: ConsoleReadiness[];
+  currentSession: RemotePlaySession | null;
+}
+
+export interface RemotePlaySessionPage {
+  items: RemotePlaySession[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {
   title?: string;

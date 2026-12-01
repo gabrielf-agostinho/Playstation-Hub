@@ -189,6 +189,79 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.ToTable("UserPreferences", (string)null);
                 });
 
+            modelBuilder.Entity("PlayStationHub.Domain.RemotePlay.RemotePlaySession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Client")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ConsoleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("EndedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ExitCode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ProcessId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("ProcessStartedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("StartedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("StoppedByUser")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsoleId");
+
+                    b.HasIndex("StartedAt");
+
+                    b.HasIndex("State");
+
+                    b.ToTable("RemotePlaySessions", (string)null);
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.RemotePlay.RemotePlaySettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CustomExecutablePath")
+                        .HasMaxLength(1024)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WindowMode")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RemotePlaySettings", (string)null);
+                });
+
             modelBuilder.Entity("PlayStationHub.Domain.Security.AdministratorCredential", b =>
                 {
                     b.Property<int>("Id")
@@ -253,6 +326,15 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("PlayStationHub.Domain.History.ConnectionEvent", b =>
+                {
+                    b.HasOne("PlayStationHub.Domain.Consoles.GameConsole", null)
+                        .WithMany()
+                        .HasForeignKey("ConsoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.RemotePlay.RemotePlaySession", b =>
                 {
                     b.HasOne("PlayStationHub.Domain.Consoles.GameConsole", null)
                         .WithMany()

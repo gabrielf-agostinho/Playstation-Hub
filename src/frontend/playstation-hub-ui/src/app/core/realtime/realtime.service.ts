@@ -1,7 +1,15 @@
 import { Injectable, OnDestroy, signal } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import { Subject } from 'rxjs';
-import { DiscoverySnapshot, GameConsole, HostSettings, MonitoringSettings, Preferences } from '../api/api.models';
+import {
+  DiscoverySnapshot,
+  GameConsole,
+  HostSettings,
+  MonitoringSettings,
+  Preferences,
+  RemotePlaySession,
+  RemotePlaySettings,
+} from '../api/api.models';
 
 export type RealtimeState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'server-stopped';
 
@@ -31,6 +39,8 @@ export class RealtimeService implements OnDestroy {
   readonly consoleRemoved = new Subject<string>();
   readonly discoveryChanged = new Subject<DiscoverySnapshot>();
   readonly monitoringSettingsChanged = new Subject<MonitoringSettings>();
+  readonly remotePlaySessionChanged = new Subject<RemotePlaySession>();
+  readonly remotePlaySettingsChanged = new Subject<RemotePlaySettings>();
   /** Emits after every (re)connection so consumers can refetch state they may have missed. */
   readonly connected = new Subject<void>();
 
@@ -72,6 +82,8 @@ export class RealtimeService implements OnDestroy {
     connection.on('ConsoleRemoved', (id: string) => this.consoleRemoved.next(id));
     connection.on('ConsoleStatusChanged', (console: GameConsole) => this.consoleSaved.next(console));
     connection.on('MonitoringSettingsChanged', (settings: MonitoringSettings) => this.monitoringSettingsChanged.next(settings));
+    connection.on('RemotePlaySessionChanged', (session: RemotePlaySession) => this.remotePlaySessionChanged.next(session));
+    connection.on('RemotePlaySettingsChanged', (settings: RemotePlaySettings) => this.remotePlaySettingsChanged.next(settings));
     connection.on('DiscoveryChanged', (snapshot: DiscoverySnapshot) => this.discoveryChanged.next(snapshot));
     connection.on('ConnectedClientsChanged', (count: number) => this.clients.set(count));
     connection.on('ServerStopping', () => this.connectionState.set('server-stopped'));
