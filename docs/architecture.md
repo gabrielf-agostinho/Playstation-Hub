@@ -29,7 +29,7 @@ operacional numa aplicação local de um único usuário.
 | `Application` | Casos de uso, DTOs, contratos (`I…Repository`, `IHubEventPublisher`, …) | Domain |
 | `Infrastructure` | EF Core/SQLite, repositórios, PBKDF2, certificado TLS, arquivo de configuração, caminhos | Application, Domain |
 | `Api` | Composição, endpoints, autenticação, SignalR, servir o frontend | todos acima |
-| `Integrations.*` | Adaptadores para PS5 e Chiaki-ng (fases 2–3); protocolo do PS5 em [console-protocol.md](console-protocol.md), Chiaki-ng em [remote-play-chiaki.md](remote-play-chiaki.md) | Application, Domain |
+| `Integrations.*` | Adaptadores para PS5, Chiaki-ng e PSN (fases 2–4); PSN em [psn-integration.md](psn-integration.md); protocolo do PS5 em [console-protocol.md](console-protocol.md), Chiaki-ng em [remote-play-chiaki.md](remote-play-chiaki.md) | Application, Domain |
 | `AI.*` | Agente, ferramentas e políticas (fase 6) | ver `LayerDependencyTests` |
 
 `tests/PlayStationHub.ArchitectureTests` verifica as referências declaradas nos `.csproj` (inclusive
@@ -66,6 +66,7 @@ Hub único em `/hubs/events` (requer sessão). Mensagens servidor → cliente:
 | `MonitoringSettingsChanged` | configurações de monitoramento salvas |
 | `RemotePlaySessionChanged` | sessão de Remote Play iniciada, ativa, encerrada, com falha ou interrompida (envia a sessão) |
 | `RemotePlaySettingsChanged` | configurações do Remote Play salvas |
+| `PsnAccountChanged` | conta da PSN conectada, atualizada, marcada para reconexão ou desconectada (`null`) |
 | `DiscoveryChanged` | a busca de consoles na rede começou, encontrou um console ou terminou (envia o estado completo da busca) |
 | `ConnectedClientsChanged` | um cliente conecta ou desconecta |
 | `ServerStopping` | o backend está encerrando |
