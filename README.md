@@ -9,12 +9,10 @@ compartilham a mesma aplicação Angular:
 - **Desktop**: aplicativo Tauri 2 que inicia, monitora e encerra o backend .NET.
 - **Web**: o backend serve a interface e pode ser acessado por outros dispositivos da rede local.
 
-> **Estado atual: fase 3 (Remote Play) implementada, em revisão.** A fundação (backend, persistência,
-> autenticação, tempo real, layout, configurações e shell desktop) está pronta, e o cadastro de consoles
-> (manual ou pela descoberta na rede local), a verificação de conectividade e o monitoramento de estado
-> o histórico de conexões, o pareamento (importado do Chiaki-ng) e o wake já funcionam, assim como o Remote
-> Play: o hub detecta o Chiaki-ng, inicia e encerra sessões e mantém o histórico. Games, Achievements,
-> Automation e AI Assistant ainda **não** existem no backend; a interface os identifica como "planejados".
+> **Estado atual: fase 4 (PlayStation Network) implementada, em revisão.** Fundação, console (cadastro,
+> descoberta, monitoramento, histórico, pareamento e wake), Remote Play com o Chiaki-ng e a integração com a
+> PSN (conta, biblioteca de jogos com tempo de jogo, troféus e conquistas) já funcionam. Automation e AI
+> Assistant ainda **não** existem no backend; a interface os identifica como "planejados".
 
 ## Requisitos
 

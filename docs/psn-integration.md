@@ -95,6 +95,32 @@ que foi obtido. `npServiceName` vem de cada item de `trophyTitles`.
 - **Dados sincronizados** (perfil, jogos, troféus): SQLite, com a data da última sincronização para
   indicar frescor; imagens em cache local.
 
+## Implementação no hub (fase 4)
+
+- **Conta (#19):** conexão em Settings com confirmação explícita dos riscos; o NPSSO é trocado e
+  descartado; o token de renovação vai para o cofre (#18) e é substituído quando a PSN o rotaciona; o
+  token de acesso fica só em memória. Se a renovação for recusada, a conta fica "reconexão necessária" e
+  os dados já sincronizados continuam disponíveis. Avatar e capas passam pelo cache local de imagens
+  (apenas HTTPS de `*.playstation.com`/`*.playstation.net`, até 5 MB).
+- **Biblioteca (#21):** `gamelist` paginado (100 por página). Mesclagem: pelo identificador do título;
+  sem identificador, pelo nome normalizado apenas quando há **uma** correspondência. Entradas manuais
+  mantêm nome, plataforma e categoria; as da PSN seguem a PSN. Itens com identificador desconhecido são
+  ignorados e listados como problemas (sincronização "parcial").
+- **Tempo de jogo e histórico (#22):** tempo total, partidas e datas vêm da PSN; o aumento do tempo entre
+  sincronizações vira uma entrada do histórico (origem PSN, sem horário de início). O jogo que o console
+  informa via DDP (`running-app-titleid`) abre e fecha sessões observadas (origem Console, ou Remote Play
+  quando há uma sessão de Remote Play do hub naquele console); a sessão termina na última verificação que
+  ainda viu o jogo. Sessões também podem ser registradas manualmente.
+- **Troféus (#23):** `trophyTitles` (200 por página) e, para cada jogo cuja lista mudou
+  (`lastUpdatedDateTime`), as duas chamadas de troféus. Cada jogo é salvo separadamente: ao atingir o
+  limite de requisições a sincronização fica "pausada" e continua quando a janela libera, sem refazer o
+  que já foi lido. Troféus ocultos não obtidos não revelam nome, descrição nem ícone. Ícones dos troféus
+  são baixados sob demanda. `TrophyEarned` é publicado para cada troféu novo — exceto na primeira
+  sincronização, para não anunciar todo o histórico.
+- **Sincronização:** sob demanda ou periódica (padrão 6 h, de 1 a 48 h, também com ninguém conectado),
+  uma por vez, com progresso via SignalR.
+- **Pendente:** validar todos os endpoints e formatos com uma conta real (nada foi chamado contra a PSN).
+
 ## Referências
 
 - psn-api: <https://psn-api.achievements.app/> e código em <https://github.com/achievements-app/psn-api/tree/main/src>

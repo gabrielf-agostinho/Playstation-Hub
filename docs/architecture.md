@@ -67,6 +67,9 @@ Hub único em `/hubs/events` (requer sessão). Mensagens servidor → cliente:
 | `RemotePlaySessionChanged` | sessão de Remote Play iniciada, ativa, encerrada, com falha ou interrompida (envia a sessão) |
 | `RemotePlaySettingsChanged` | configurações do Remote Play salvas |
 | `PsnAccountChanged` | conta da PSN conectada, atualizada, marcada para reconexão ou desconectada (`null`) |
+| `PsnSyncChanged` | progresso e resultado da sincronização com a PSN (biblioteca e troféus) |
+| `GamesChanged` | a biblioteca de jogos mudou (cadastro, edição, sincronização) |
+| `TrophiesChanged` | troféus sincronizados mudaram |
 | `DiscoveryChanged` | a busca de consoles na rede começou, encontrou um console ou terminou (envia o estado completo da busca) |
 | `ConnectedClientsChanged` | um cliente conecta ou desconecta |
 | `ServerStopping` | o backend está encerrando |
@@ -79,8 +82,8 @@ tentando com espera exponencial (até 30 s). A cada reconexão, os consumidores 
 
 Módulos publicam fatos por `IDomainEventPublisher` (`Application`), que os entrega aos assinantes
 registrados como `IDomainEventSubscriber<T>`. Uma falha num assinante é registrada e não afeta os
-demais nem a operação que gerou o evento. Hoje existem `RemotePlaySessionStarted` e
-`RemotePlaySessionEnded`; o motor de automações (fase 5) é o primeiro assinante previsto.
+demais nem a operação que gerou o evento. Hoje existem `RemotePlaySessionStarted`,
+`RemotePlaySessionEnded` e `TrophyEarned` (novo troféu detectado numa sincronização, exceto na primeira); o motor de automações (fase 5) é o primeiro assinante previsto.
 
 ## Frontend
 
