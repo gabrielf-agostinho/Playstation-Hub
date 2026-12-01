@@ -25,6 +25,11 @@ public static class DependencyInjection
         services.AddScoped<IConnectionHistoryRepository, ConnectionHistoryRepository>();
         services.AddScoped<IRemotePlaySettingsRepository, RemotePlaySettingsRepository>();
         services.AddScoped<IRemotePlaySessionRepository, RemotePlaySessionRepository>();
+        services.AddScoped<IPsnAccountRepository, PsnAccountRepository>();
+        services.AddSingleton<IImageCache>(provider => new Images.FileImageCache(
+            Path.Combine(paths.Cache, "images"),
+            new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(20) },
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Images.FileImageCache>>()));
         services.AddScoped<IAdministratorCredentialRepository, AdministratorCredentialRepository>();
         services.AddScoped<IDatabaseStatusProbe, DatabaseStatusProbe>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();

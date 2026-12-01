@@ -6,7 +6,7 @@ namespace PlayStationHub.Infrastructure.Security;
 
 /// <summary>
 /// Picks the operating-system vault when it works, otherwise the encrypted-file fallback. Setting
-/// <c>Secrets:Store</c> (or <c>PSHUB_Secrets__Store</c>) to <c>file</c> forces the fallback, e.g. on a server.
+/// <c>Secrets:Store</c> (environment variable <c>Secrets__Store</c>) to <c>file</c> forces the fallback, e.g. on a server.
 /// </summary>
 internal static class SecretStoreFactory
 {

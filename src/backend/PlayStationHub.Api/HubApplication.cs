@@ -15,6 +15,7 @@ using PlayStationHub.Infrastructure.Paths;
 using PlayStationHub.Infrastructure.Persistence;
 using PlayStationHub.Integrations.Chiaki;
 using PlayStationHub.Integrations.PlayStation;
+using PlayStationHub.Integrations.Psn;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
@@ -112,6 +113,7 @@ public static class HubApplication
         services.AddInfrastructure(paths);
         services.AddPlayStationIntegration();
         services.AddChiakiIntegration();
+        services.AddPsnIntegration();
 
         services.AddSingleton(new ActiveHostSettings(activeHostSettings));
         services.AddSingleton(runtimeInfo);
@@ -179,6 +181,7 @@ public static class HubApplication
         app.MapMonitoringSettingsEndpoints();
         app.MapPairingEndpoints();
         app.MapRemotePlayEndpoints();
+        app.MapPsnEndpoints();
         app.MapHub<EventsHub>(EventsHub.Path);
 
         app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();

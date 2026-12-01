@@ -8,6 +8,7 @@ using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Pairing;
 using PlayStationHub.Application.Events;
 using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
 using PlayStationHub.Application.Security;
 using PlayStationHub.Application.Wake;
@@ -37,6 +38,8 @@ public static class DependencyInjection
         services.AddScoped<RemotePlayStatusService>();
         services.AddScoped<RemotePlayHistoryService>();
         services.AddSingleton<RemotePlaySessionManager>();
+        services.AddSingleton<PsnTokenProvider>();
+        services.AddScoped<PsnAccountService>();
         return services;
     }
 }

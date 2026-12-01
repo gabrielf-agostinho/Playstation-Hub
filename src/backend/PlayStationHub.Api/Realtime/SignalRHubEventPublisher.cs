@@ -5,6 +5,7 @@ using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
 
 namespace PlayStationHub.Api.Realtime;
@@ -37,6 +38,9 @@ internal sealed class SignalRHubEventPublisher(IHubContext<EventsHub, IEventsCli
 
     public Task RemotePlaySettingsChangedAsync(RemotePlaySettingsDto settings, CancellationToken cancellationToken) =>
         hubContext.Clients.All.RemotePlaySettingsChanged(settings);
+
+    public Task PsnAccountChangedAsync(PsnAccountDto? account, CancellationToken cancellationToken) =>
+        hubContext.Clients.All.PsnAccountChanged(account);
 
     public Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken) =>
         hubContext.Clients.All.DiscoveryChanged(discovery);

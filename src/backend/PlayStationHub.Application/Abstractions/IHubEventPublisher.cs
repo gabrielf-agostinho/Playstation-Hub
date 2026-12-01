@@ -3,6 +3,7 @@ using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
 
 namespace PlayStationHub.Application.Abstractions;
@@ -28,6 +29,9 @@ public interface IHubEventPublisher
     Task RemotePlaySessionChangedAsync(RemotePlaySessionDto session, CancellationToken cancellationToken);
 
     Task RemotePlaySettingsChangedAsync(RemotePlaySettingsDto settings, CancellationToken cancellationToken);
+
+    /// <param name="account">Null when the account was disconnected.</param>
+    Task PsnAccountChangedAsync(PsnAccountDto? account, CancellationToken cancellationToken);
 
     Task DiscoveryChangedAsync(DiscoverySnapshot discovery, CancellationToken cancellationToken);
 }

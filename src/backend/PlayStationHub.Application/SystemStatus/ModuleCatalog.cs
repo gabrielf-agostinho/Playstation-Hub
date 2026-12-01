@@ -20,7 +20,7 @@ public static class ModuleCatalog
         new("settings", "Settings", ModuleAvailability.Available, 1),
         new("console", "Console", ModuleAvailability.Available, 2),
         new("remote-play", "Remote Play", ModuleAvailability.Available, 3),
-        new("psn", "PlayStation Network", ModuleAvailability.NotImplemented, 4),
+        new("psn", "PlayStation Network", ModuleAvailability.Available, 4),
         new("games", "Games", ModuleAvailability.NotImplemented, 4),
         new("achievements", "Achievements", ModuleAvailability.NotImplemented, 4),
         new("automation", "Automation", ModuleAvailability.NotImplemented, 5),

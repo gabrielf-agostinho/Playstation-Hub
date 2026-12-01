@@ -189,6 +189,55 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                     b.ToTable("UserPreferences", (string)null);
                 });
 
+            modelBuilder.Entity("PlayStationHub.Domain.Psn.PsnAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AvatarImageId")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ConnectedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsPlus")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OnlineId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ProfileSyncedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("RefreshTokenExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TrophyLevel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TrophyProgress")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TrophyTier")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PsnAccount", (string)null);
+                });
+
             modelBuilder.Entity("PlayStationHub.Domain.RemotePlay.RemotePlaySession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -332,6 +381,40 @@ namespace PlayStationHub.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ConsoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PlayStationHub.Domain.Psn.PsnAccount", b =>
+                {
+                    b.OwnsOne("PlayStationHub.Domain.Psn.TrophyCounts", "EarnedTrophies", b1 =>
+                        {
+                            b1.Property<int>("PsnAccountId")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<int>("Bronze")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedBronze");
+
+                            b1.Property<int>("Gold")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedGold");
+
+                            b1.Property<int>("Platinum")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedPlatinum");
+
+                            b1.Property<int>("Silver")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarnedSilver");
+
+                            b1.HasKey("PsnAccountId");
+
+                            b1.ToTable("PsnAccount");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PsnAccountId");
+                        });
+
+                    b.Navigation("EarnedTrophies");
                 });
 
             modelBuilder.Entity("PlayStationHub.Domain.RemotePlay.RemotePlaySession", b =>

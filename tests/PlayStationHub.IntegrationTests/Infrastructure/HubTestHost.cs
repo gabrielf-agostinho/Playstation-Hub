@@ -59,6 +59,7 @@ public sealed class HubTestHost : IAsyncDisposable
             builder.Services.AddSingleton<IConsoleProbe>(new FakeConsoleProbe());
             builder.Services.AddSingleton<IConsoleWaker>(new FakeConsoleWaker());
             builder.Services.AddSingleton<IRemotePlayClient>(new FakeRemotePlayClient());
+            builder.Services.AddSingleton<IPsnClient>(new FakePsnClient());
             builder.Services.AddSingleton<IChiakiInstallationDetector>(new FakeChiakiInstallationDetector(null));
 
             // Chiaki-ng's settings are read from the test directory, never from the developer's home.

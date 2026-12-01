@@ -6,6 +6,7 @@ using PlayStationHub.Application.Consoles.Discovery;
 using PlayStationHub.Application.Hosting;
 using PlayStationHub.Application.Monitoring;
 using PlayStationHub.Application.Preferences;
+using PlayStationHub.Application.Psn;
 using PlayStationHub.Application.RemotePlay;
 using PlayStationHub.Domain.Consoles;
 
@@ -142,5 +143,7 @@ public sealed class ConsoleDiscoveryServiceTests
         public Task RemotePlaySessionChangedAsync(RemotePlaySessionDto session, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task RemotePlaySettingsChangedAsync(RemotePlaySettingsDto settings, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task PsnAccountChangedAsync(PsnAccountDto? account, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }
