@@ -3,6 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { LucideExternalLink, LucideLoaderCircle, LucideRefreshCw, LucideShieldAlert, LucideTrophy } from '@lucide/angular';
 import { describeError, fieldError } from '../../core/api/problem';
 import { PsnStore } from '../../core/psn/psn.store';
+import { PsnSyncStore, describeSync } from '../../core/psn/psn-sync.store';
+import { HubApi } from '../../core/api/hub-api';
+import { firstValueFrom } from 'rxjs';
+import { ToggleSwitch } from '../../shared/ui/toggle-switch';
 import { consoleClock } from '../../shared/console/console-clock';
 import { formatDateTime, formatRelative } from '../../shared/time';
 import { FreshnessBadge } from '../../shared/ui/freshness-badge';
@@ -12,7 +16,7 @@ import { StatusPill } from '../../shared/ui/status-pill';
 @Component({
   selector: 'hub-psn-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, StatusPill, FreshnessBadge, LucideLoaderCircle, LucideRefreshCw, LucideShieldAlert, LucideExternalLink, LucideTrophy],
+  imports: [FormsModule, ToggleSwitch, StatusPill, FreshnessBadge, LucideLoaderCircle, LucideRefreshCw, LucideShieldAlert, LucideExternalLink, LucideTrophy],
   template: `
     @if (store.status(); as status) {
       @if (status.account; as account) {
@@ -55,6 +59,41 @@ import { StatusPill } from '../../shared/ui/status-pill';
           Perfil atualizado {{ relative(account.profileSyncedAt) }}.
           @if (account.refreshTokenExpiresAt) { A conexão vale até {{ formatDateTime(account.refreshTokenExpiresAt) }}; depois será preciso um novo NPSSO. }
         </p>
+
+        @if (account.status === 'connected') {
+          <div class="mt-6 space-y-4 rounded-xl bg-white/[0.02] p-4 ring-1 ring-line">
+            <div class="flex items-center justify-between gap-6">
+              <div>
+                <p class="text-sm font-medium text-fg">Sincronizar jogos e troféus periodicamente</p>
+                <p class="text-xs text-fg-subtle">
+                  Biblioteca: {{ account.lastLibrarySyncAt ? relative(account.lastLibrarySyncAt) : 'nunca' }} · Troféus: {{ account.lastTrophySyncAt ? relative(account.lastTrophySyncAt) : 'nunca' }}
+                </p>
+              </div>
+              <hub-toggle-switch [ngModel]="account.syncEnabled" (ngModelChange)="configureSync($event, account.syncIntervalHours)" label="Sincronizar periodicamente" />
+            </div>
+            <div class="flex flex-wrap items-end gap-3">
+              <div>
+                <label for="sync-interval" class="field-label">A cada</label>
+                <select id="sync-interval" class="input w-36" [ngModel]="account.syncIntervalHours" (ngModelChange)="configureSync(account.syncEnabled, +$event)">
+                  @for (hours of intervals; track hours) { <option [ngValue]="hours">{{ hours === 1 ? '1 hora' : hours + ' horas' }}</option> }
+                </select>
+              </div>
+              <button type="button" class="btn-secondary" [disabled]="sync.running()" (click)="syncNow()">
+                <svg lucideRefreshCw [size]="15" [class.animate-spin]="sync.running()"></svg>Sincronizar agora
+              </button>
+            </div>
+            @if (syncText(); as text) {
+              <p class="text-xs" [class]="sync.sync()?.status === 'failed' ? 'text-danger' : 'text-fg-muted'" role="status">{{ text }}</p>
+            }
+            @if (sync.sync()?.problems?.length) {
+              <details class="text-xs text-fg-subtle">
+                <summary class="cursor-pointer">Itens ignorados</summary>
+                <ul class="mt-1 list-disc pl-5">@for (problem of sync.sync()!.problems; track $index) { <li>{{ problem }}</li> }</ul>
+              </details>
+            }
+            <p class="text-xs text-fg-subtle">Para proteger a conta, o hub faz no máximo 60 requisições a cada 15 minutos; bibliotecas grandes são sincronizadas em etapas.</p>
+          </div>
+        }
 
         @if (account.status === 'reconnectRequired') {
           <p class="alert alert-warning mt-4" role="status">{{ account.lastError ?? 'A PSN não aceita mais a conexão salva.' }} Os dados já sincronizados continuam disponíveis.</p>
@@ -134,6 +173,32 @@ import { StatusPill } from '../../shared/ui/status-pill';
 })
 export class PsnSettings {
   protected readonly store = inject(PsnStore);
+  protected readonly sync = inject(PsnSyncStore);
+  private readonly api = inject(HubApi);
+  protected readonly intervals = [1, 3, 6, 12, 24, 48];
+
+  protected syncText(): string | null {
+    return describeSync(this.sync.sync());
+  }
+
+  protected async syncNow(): Promise<void> {
+    this.error.set(null);
+    try {
+      await this.sync.start();
+    } catch (error) {
+      this.error.set(describeError(error, 'Não foi possível iniciar a sincronização.'));
+    }
+  }
+
+  protected async configureSync(enabled: boolean, intervalHours: number): Promise<void> {
+    this.error.set(null);
+    try {
+      await firstValueFrom(this.api.configurePsnSync(enabled, intervalHours));
+      await this.store.load();
+    } catch (error) {
+      this.error.set(describeError(error, 'Não foi possível salvar a sincronização.'));
+    }
+  }
   protected readonly now = consoleClock(30_000);
 
   protected npsso = '';
@@ -145,6 +210,7 @@ export class PsnSettings {
   protected readonly formatDateTime = formatDateTime;
 
   constructor() {
+    void this.sync.load().catch(() => undefined);
     void this.store.load().catch((error: unknown) => this.error.set(describeError(error, 'Não foi possível carregar a conta da PSN.')));
   }
 

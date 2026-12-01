@@ -3,6 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   ChiakiHosts,
+  EarnedTrophy,
+  Paged,
+  PlaySession,
+  PlaySessionPage,
+  PsnSync,
+  TrophySummary,
+  TrophyTitle,
+  Trophy,
   Game,
   GamePage,
   GameQuery,
@@ -183,6 +191,42 @@ export class HubApi {
     const form = new FormData();
     form.append('file', file);
     return this.http.put<Game>(`/api/games/${id}/cover`, form);
+  }
+
+  listGameSessions(gameId: string, page: number, pageSize = 20): Observable<PlaySessionPage> {
+    return this.http.get<PlaySessionPage>(`/api/games/${gameId}/sessions`, { params: { page, pageSize } });
+  }
+
+  addGameSession(gameId: string, startedAt: string, durationMinutes: number): Observable<PlaySession> {
+    return this.http.post<PlaySession>(`/api/games/${gameId}/sessions`, { startedAt, durationMinutes });
+  }
+
+  getPsnSync(): Observable<PsnSync> {
+    return this.http.get<PsnSync>('/api/psn/sync');
+  }
+
+  startPsnSync(): Observable<PsnSync> {
+    return this.http.post<PsnSync>('/api/psn/sync', {});
+  }
+
+  configurePsnSync(enabled: boolean, intervalHours: number): Observable<PsnAccount> {
+    return this.http.put<PsnAccount>('/api/psn/sync-settings', { enabled, intervalHours });
+  }
+
+  getTrophySummary(): Observable<TrophySummary> {
+    return this.http.get<TrophySummary>('/api/trophies/summary');
+  }
+
+  listTrophyTitles(search: string, page: number, pageSize = 24): Observable<Paged<TrophyTitle>> {
+    return this.http.get<Paged<TrophyTitle>>('/api/trophies/titles', { params: { search, page, pageSize } });
+  }
+
+  getTrophyTitle(id: string): Observable<{ title: TrophyTitle; trophies: Trophy[] }> {
+    return this.http.get<{ title: TrophyTitle; trophies: Trophy[] }>(`/api/trophies/titles/${id}`);
+  }
+
+  listEarnedTrophies(page: number, pageSize = 30): Observable<Paged<EarnedTrophy>> {
+    return this.http.get<Paged<EarnedTrophy>>('/api/trophies/earned', { params: { page, pageSize } });
   }
 
   getMonitoringSettings(): Observable<MonitoringSettings> {

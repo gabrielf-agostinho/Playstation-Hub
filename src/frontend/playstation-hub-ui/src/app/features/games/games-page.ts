@@ -2,14 +2,30 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, firstValueFrom } from 'rxjs';
-import { LucideChevronLeft, LucideChevronRight, LucideGamepad2, LucideLoaderCircle, LucidePencil, LucidePlus, LucideSearch, LucideTrash2 } from '@lucide/angular';
+import {
+  LucideChevronLeft,
+  LucideChevronRight,
+  LucideClock,
+  LucideGamepad2,
+  LucideLoaderCircle,
+  LucidePencil,
+  LucidePlus,
+  LucideRefreshCw,
+  LucideSearch,
+  LucideTrash2,
+} from '@lucide/angular';
 import { Game, GamePage, GamePlatform, GameSort } from '../../core/api/api.models';
 import { HubApi } from '../../core/api/hub-api';
 import { describeError } from '../../core/api/problem';
 import { RealtimeService } from '../../core/realtime/realtime.service';
 import { PageHeader } from '../../shared/ui/page-header';
 import { StatusPill } from '../../shared/ui/status-pill';
+import { PsnStore } from '../../core/psn/psn.store';
+import { PsnSyncStore, describeSync } from '../../core/psn/psn-sync.store';
+import { formatPlayTime } from '../../shared/format-duration';
+import { formatRelative } from '../../shared/time';
 import { GameForm } from './game-form';
+import { GameHistory } from './game-history';
 import { platformLabel, platformOptions } from './platforms';
 
 const pageSize = 48;
@@ -22,6 +38,9 @@ const pageSize = 48;
     PageHeader,
     StatusPill,
     GameForm,
+    GameHistory,
+    LucideClock,
+    LucideRefreshCw,
     LucideGamepad2,
     LucidePlus,
     LucideSearch,
@@ -34,10 +53,23 @@ const pageSize = 48;
   template: `
     <div class="space-y-6 fade-up">
       <hub-page-header title="Games" description="Sua biblioteca de jogos. Funciona com ou sem a PlayStation Network.">
+        @if (psn.account()?.status === 'connected') {
+          <button type="button" class="btn-secondary" [disabled]="sync.running()" (click)="startSync()">
+            <svg lucideRefreshCw [size]="16" [class.animate-spin]="sync.running()"></svg>Sincronizar com a PSN
+          </button>
+        }
         @if (editing() !== 'new') {
           <button type="button" class="btn-primary" (click)="editing.set('new')"><svg lucidePlus [size]="16"></svg>Adicionar jogo</button>
         }
       </hub-page-header>
+
+      @if (syncText(); as text) {
+        <p class="text-sm" [class]="sync.sync()?.status === 'failed' ? 'text-danger' : 'text-fg-muted'" role="status">{{ text }}</p>
+      }
+
+      @if (selectedGame(); as game) {
+        <hub-game-history [game]="game" (closed)="selected.set(null)" />
+      }
 
       @if (editing() === 'new') {
         <section class="panel p-6" aria-labelledby="new-game-title">
@@ -78,6 +110,7 @@ const pageSize = 48;
           <select id="games-sort" class="input w-44" [ngModel]="sort()" (ngModelChange)="sort.set($event); reload(1)">
             <option value="title">Nome</option>
             <option value="recentlyAdded">Adicionados recentemente</option>
+            <option value="recentlyPlayed">Jogados recentemente</option>
           </select>
         </div>
       </section>
@@ -112,11 +145,18 @@ const pageSize = 48;
                   <span class="absolute top-2 left-2 rounded-full bg-canvas/75 backdrop-blur-sm"><hub-status-pill [label]="platformLabel(game.platform)" [dot]="false" /></span>
                 </div>
                 <div class="flex flex-1 flex-col gap-1 p-3">
-                  <p class="line-clamp-2 text-sm font-medium text-fg" [title]="game.title">{{ game.title }}</p>
+                  <button type="button" class="line-clamp-2 text-left text-sm font-medium text-fg hover:text-accent" [title]="'Ver histórico de ' + game.title" (click)="selected.set(game.id)">{{ game.title }}</button>
                   <p class="text-xs text-fg-subtle">
                     {{ game.category ?? 'Sem categoria' }}
                     @if (game.titleId) { · <span class="font-mono">{{ game.titleId }}</span> }
                   </p>
+                  @if (game.psnPlayTimeSeconds !== null || game.lastPlayedAt) {
+                    <p class="flex items-center gap-1.5 text-xs text-fg-muted">
+                      <svg lucideClock [size]="12"></svg>
+                      @if (game.psnPlayTimeSeconds !== null) { {{ playTime(game.psnPlayTimeSeconds) }} }
+                      @if (game.lastPlayedAt) { · {{ relative(game.lastPlayedAt) }} }
+                    </p>
+                  }
                   <div class="mt-auto flex items-center gap-1 pt-2">
                     @if (confirming() === game.id) {
                       <button type="button" class="btn-ghost text-danger" [disabled]="removing()" (click)="remove(game)">Remover?</button>
@@ -147,6 +187,12 @@ const pageSize = 48;
 export class GamesPage {
   private readonly api = inject(HubApi);
   private readonly searches = new Subject<void>();
+  protected readonly psn = inject(PsnStore);
+  protected readonly sync = inject(PsnSyncStore);
+  protected readonly syncText = computed(() => describeSync(this.sync.sync()));
+  protected readonly selected = signal<string | null>(null);
+  protected readonly selectedGame = computed(() => this.page()?.items.find((game) => game.id === this.selected()) ?? null);
+  protected readonly playTime = formatPlayTime;
 
   protected readonly platforms = platformOptions;
   protected readonly platformLabel = platformLabel;
@@ -177,7 +223,21 @@ export class GamesPage {
     const realtime = inject(RealtimeService);
     realtime.gamesChanged.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => void this.reload(this.currentPage()));
     realtime.connected.pipe(takeUntilDestroyed()).subscribe(() => void this.reload(this.currentPage()));
+    void this.psn.load().catch(() => undefined);
+    void this.sync.load().catch(() => undefined);
     void this.reload(1);
+  }
+
+  protected relative(iso: string): string {
+    return formatRelative(iso, Date.now());
+  }
+
+  protected async startSync(): Promise<void> {
+    try {
+      await this.sync.start();
+    } catch (error) {
+      this.error.set(describeError(error, 'Não foi possível iniciar a sincronização.'));
+    }
   }
 
   protected onSearch(value: string): void {

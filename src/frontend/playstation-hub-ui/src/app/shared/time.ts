@@ -29,7 +29,11 @@ export function formatRelative(iso: string, now: number): string {
   if (Math.abs(minutes) < 60) {
     return relativeFormatter.format(minutes, 'minute');
   }
-  return relativeFormatter.format(Math.round(minutes / 60), 'hour');
+  const hours = Math.round(minutes / 60);
+  if (Math.abs(hours) < 24) {
+    return relativeFormatter.format(hours, 'hour');
+  }
+  return relativeFormatter.format(Math.round(hours / 24), 'day');
 }
 
 export function formatDateTime(iso: string): string {

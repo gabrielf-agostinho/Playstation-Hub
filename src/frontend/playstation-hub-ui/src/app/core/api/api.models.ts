@@ -273,6 +273,10 @@ export interface PsnAccount {
   connectedAt: string;
   profileSyncedAt: string;
   refreshTokenExpiresAt: string | null;
+  syncEnabled: boolean;
+  syncIntervalHours: number;
+  lastLibrarySyncAt: string | null;
+  lastTrophySyncAt: string | null;
 }
 
 export interface PsnStatus {
@@ -282,7 +286,7 @@ export interface PsnStatus {
 }
 
 export type GamePlatform = 'ps5' | 'ps4' | 'ps3' | 'psVita' | 'pc' | 'other';
-export type GameSort = 'title' | 'recentlyAdded';
+export type GameSort = 'title' | 'recentlyAdded' | 'recentlyPlayed';
 
 export interface Game {
   id: string;
@@ -292,6 +296,11 @@ export interface Game {
   category: string | null;
   coverImageId: string | null;
   source: 'manual' | 'psn';
+  psnPlayTimeSeconds: number | null;
+  psnPlayCount: number | null;
+  psnFirstPlayedAt: string | null;
+  psnSyncedAt: string | null;
+  lastPlayedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -314,6 +323,91 @@ export interface GameQuery {
 }
 
 export type SaveGame = Pick<Game, 'title' | 'titleId' | 'platform' | 'category'>;
+
+export type PlaySource = 'psn' | 'console' | 'remotePlay' | 'manual';
+
+export interface PlaySession {
+  id: string;
+  source: PlaySource;
+  titleName: string;
+  startedAt: string | null;
+  endedAt: string | null;
+  durationSeconds: number | null;
+  isOpen: boolean;
+}
+
+export interface PlaySessionPage {
+  items: PlaySession[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export type PsnSyncStatus = 'idle' | 'running' | 'completed' | 'partial' | 'paused' | 'failed';
+
+export interface PsnSync {
+  status: PsnSyncStatus;
+  phase: 'library' | 'trophies' | null;
+  processed: number;
+  total: number | null;
+  problems: string[];
+  startedAt: string | null;
+  finishedAt: string | null;
+  retryAt: string | null;
+  error: string | null;
+}
+
+export type TrophyType = 'bronze' | 'silver' | 'gold' | 'platinum';
+
+export interface TrophyTitle {
+  id: string;
+  name: string;
+  platform: string;
+  iconImageId: string | null;
+  progress: number;
+  defined: TrophyCounts;
+  earned: TrophyCounts;
+  lastUpdatedAt: string;
+  trophiesSyncedAt: string | null;
+}
+
+export interface Trophy {
+  id: string;
+  type: TrophyType;
+  /** Null for a hidden trophy not yet earned. */
+  name: string | null;
+  detail: string | null;
+  hidden: boolean;
+  earned: boolean;
+  earnedAt: string | null;
+  earnedRate: number | null;
+  hasIcon: boolean;
+}
+
+export interface EarnedTrophy {
+  trophy: Trophy;
+  titleId: string;
+  titleName: string;
+}
+
+export interface TrophySummary {
+  level: number | null;
+  levelProgress: number | null;
+  tier: number | null;
+  earned: TrophyCounts;
+  titles: number;
+  completedTitles: number;
+  averageProgress: number;
+  lastSyncAt: string | null;
+  recent: EarnedTrophy[];
+}
+
+export interface Paged<T> {
+  items: T[];
+  pageNumber: number;
+  pageSize: number;
+  total: number;
+}
 
 /** Shape of ASP.NET Core problem details returned by the backend. */
 export interface ProblemDetails {
